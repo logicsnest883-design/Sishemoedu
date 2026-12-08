@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}Class Report Cards{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+    <div class="mb-6">
+        <h1 class="text-2xl md:text-3xl font-bold text-teal-700">
+            {{ grade.name }} Report Cards
+        </h1>
+        <p class="text-gray-600 mt-2">
+            Select a term and year, then open a learner's report card.
+        </p>
+    </div>
+
+    <form method="GET" class="bg-white rounded-xl shadow p-5 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+            <div>
+                <label class="block font-semibold mb-2">Term</label>
+                <select name="term" class="w-full border rounded-lg p-3">
+                    {% for value, label in terms %}
+                        <option value="{{ value }}" {% if term == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-2">Year</label>
+                <input type="number" name="year" value="{{ year }}"
+                       min="2000" max="2100"
+                       class="w-full border rounded-lg p-3">
+            </div>
+
+            <div class="flex items-end">
+                <button type="submit"
+                        class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg p-3 font-semibold">
+                    Show Learners
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+
+        <div class="p-5 border-b">
+            <h2 class="font-bold text-lg">
+                Learners — {{ term }}, {{ year }}
+            </h2>
+            <p class="text-sm text-gray-500">
+                {{ students|length }} learner(s)
+            </p>
+        </div>
+
+        {% for student in students %}
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b last:border-b-0">
+
+                <div class="flex items-center gap-3">
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}"
+                             class="w-12 h-12 rounded-full object-cover"
+                             alt="{{ student.first_name }}">
+                    {% else %}
+                        <div class="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold">
+                            {{ student.first_name|first }}{{ student.last_name|first }}
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <p class="font-semibold text-gray-800">
+                            {{ student.first_name }} {{ student.last_name }}
+                        </p>
+                        <p class="text-sm text-gray-500">{{ grade.name }}</p>
+                    </div>
+                </div>
+
+                <a href="{% url 'report_cards:teacher_report_card' student.id term year %}"
+                   class="bg-teal-600 hover:bg-teal-700 text-white text-center px-5 py-2 rounded-lg font-medium">
+                    Open Report Card
+                </a>
+
+            </div>
+        {% empty %}
+            <div class="p-8 text-center text-gray-500">
+                No learners are currently assigned to your grade.
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}

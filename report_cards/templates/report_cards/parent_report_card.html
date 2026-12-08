@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-6xl mx-auto px-4 py-6">
+
+    {% include "report_cards/report_card.html" %}
+
+    <div class="bg-white rounded-xl shadow p-6 mt-6">
+
+        <h2 class="text-xl font-bold mb-4">Parent's Comment</h2>
+
+        <form method="POST" action="{% url 'report_cards:save_parent_comment' report.id %}">
+            {% csrf_token %}
+
+            <textarea name="parent_comment"
+                      rows="4"
+                      class="w-full border rounded-lg p-3"
+                      placeholder="Write your comments about your child's progress...">{{ comments.parent_comment }}</textarea>
+
+            <button type="submit"
+                    class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg">
+                Save Parent Comment
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

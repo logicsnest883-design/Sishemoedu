@@ -3,6 +3,7 @@ from django.shortcuts import render
 from students.models import Student
 from fees.models import Payment
 from django.db.models import Sum
+from report_cards.models import ReportCard
 
 # Create your views here.
 from django.shortcuts import render, redirect, get_object_or_404
@@ -191,6 +192,17 @@ def parent_dashboard(request):
         "profile__user"
     )
 
+    # Fetch published report cards for all children
+    published_reports = ReportCard.objects.filter(
+        student__parent=parent,
+        status="published"
+    ).order_by("-year", "term")
+
+    reports_by_student = {}
+
+    for report in published_reports:
+        reports_by_student.setdefault(report.student_id, []).append(report)
+
     for child in children:
 
         # -------------------------
@@ -238,6 +250,13 @@ def parent_dashboard(request):
             ).exists()
 
         # -------------------------
+        # REPORT CARDS
+        # -------------------------
+        child.published_report_cards = reports_by_student.get(
+            child.id, []
+        )
+
+        # -------------------------
         # TRANSPORT & LUNCH
         # -------------------------
         child.has_transport = child.on_transport
@@ -251,6 +270,7 @@ def parent_dashboard(request):
             "children": children,
         }
     )
+
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404

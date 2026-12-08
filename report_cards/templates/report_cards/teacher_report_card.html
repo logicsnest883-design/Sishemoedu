@@ -1,0 +1,830 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Teacher Report Card{% endblock %}
+
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <div class="flex justify-between items-center mb-6">
+        <a href="javascript:history.back()"
+           class="text-blue-700 font-semibold hover:text-blue-900">
+            ← Back
+        </a>
+
+        <span class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-bold">
+            Teacher Portal
+        </span>
+    </div>
+
+    {% include "report_cards/report_card.html" %}
+
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 mt-8">
+
+        <div class="mb-6">
+            <h2 class="text-2xl font-extrabold text-gray-800">
+                Teacher's Professional Comment
+            </h2>
+
+            <p class="text-gray-500 mt-2">
+                Write a meaningful assessment of the learner's academic progress,
+                classroom participation, behaviour and areas requiring improvement.
+            </p>
+        </div>
+
+        {% if report.status == "draft" %}
+
+        <form method="POST"
+              action="{% url 'report_cards:save_teacher_comment' report.id %}"
+              id="teacherCommentForm">
+
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- WRITING AREA -->
+                <div class="lg:col-span-2">
+
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-gray-700">
+                            Teacher's Comment
+                        </label>
+
+                        <span id="sentenceCount"
+                              class="text-sm font-semibold text-gray-500">
+                            0 sentences
+                        </span>
+                    </div>
+
+                    <textarea
+                        name="teacher_comment"
+                        id="teacherComment"
+                        rows="12"
+                        required
+                        class="w-full border-2 border-gray-200 rounded-xl p-4 text-gray-800 leading-7 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        placeholder="Begin your comment here. The first sentence should mention the learner's name..."
+                    >{{ comments.teacher_comment }}</textarea>
+
+                    <div class="flex flex-wrap justify-between gap-3 mt-3">
+
+                        <p class="text-sm text-gray-500">
+                            Recommended: 7–9 well-developed sentences.
+                        </p>
+
+                        <button type="button"
+                                id="clearComment"
+                                class="text-sm text-red-600 font-semibold hover:text-red-800">
+                            Clear comment
+                        </button>
+
+                    </div>
+
+                    <div id="sentenceFeedback"
+                         class="mt-3 text-sm font-semibold text-gray-600">
+                    </div>
+
+                </div>
+
+                <!-- LIVE SUGGESTIONS -->
+                <div class="lg:col-span-1">
+
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+
+                        <h3 class="font-extrabold text-gray-800 text-lg">
+                            Writing Suggestions
+                        </h3>
+
+                        <p class="text-xs text-gray-500 mt-1 mb-4">
+                            Suggestions will appear as you type. Click a sentence
+                            to insert it into your comment.
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+
+                            <button type="button"
+                                    class="category-button active-category"
+                                    data-category="academic">
+                                Academic
+                            </button>
+
+                            <button type="button"
+                                    class="category-button"
+                                    data-category="classroom">
+                                Classroom
+                            </button>
+
+                            <button type="button"
+                                    class="category-button"
+                                    data-category="behaviour">
+                                Behaviour
+                            </button>
+
+                            <button type="button"
+                                    class="category-button"
+                                    data-category="home">
+                                Home Practice
+                            </button>
+
+                            <button type="button"
+                                    class="category-button col-span-2"
+                                    data-category="recommendations">
+                                Recommendations
+                            </button>
+
+                        </div>
+
+                        <div id="suggestionHeading"
+                             class="text-sm font-bold text-blue-800 mb-3">
+                            Academic suggestions
+                        </div>
+
+                        <div id="suggestionList"
+                             class="space-y-2 max-h-[550px] overflow-y-auto pr-1">
+
+                        </div>
+
+                        <p class="text-xs text-gray-400 mt-4">
+                            You can edit every inserted sentence to suit the
+                            individual learner.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-7">
+
+                <button type="submit"
+                        class="bg-blue-700 hover:bg-blue-800 text-white px-7 py-3 rounded-xl font-bold shadow">
+                    Save Comment
+                </button>
+
+            </div>
+
+        </form>
+
+        <form method="POST"
+              action="{% url 'report_cards:submit_teacher_report' report.id %}"
+              class="mt-4"
+              onsubmit="return confirm('Submit this report to the headteacher for review? You will no longer be able to edit the teacher comment after submission.');">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="bg-green-700 hover:bg-green-800 text-white px-7 py-3 rounded-xl font-bold shadow">
+                Submit Report to Headteacher
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <div class="bg-green-50 border border-green-200 rounded-xl p-5">
+            <h3 class="font-bold text-green-800">
+                Teacher's comment submitted
+            </h3>
+
+            <p class="text-green-700 mt-2">
+                This report has been submitted for headteacher review.
+            </p>
+
+            <div class="mt-4 text-gray-800 leading-7 whitespace-pre-line">
+                {{ comments.teacher_comment }}
+            </div>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+.category-button {
+    padding: 9px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    background: white;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.category-button:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.active-category {
+    background: #1d4ed8;
+    color: white;
+    border-color: #1d4ed8;
+}
+
+.suggestion-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #374151;
+    transition: 0.2s;
+}
+
+.suggestion-item:hover {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.suggestion-item strong {
+    display: block;
+    color: #2563eb;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+#teacherComment {
+    resize: vertical;
+    min-height: 280px;
+}
+
+</style>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const textarea = document.getElementById("teacherComment");
+
+    if (!textarea) return;
+
+    const suggestionList = document.getElementById("suggestionList");
+    const suggestionHeading = document.getElementById("suggestionHeading");
+    const sentenceCount = document.getElementById("sentenceCount");
+    const sentenceFeedback = document.getElementById("sentenceFeedback");
+    const categoryButtons = document.querySelectorAll(".category-button");
+
+    const studentName = "{{ student.first_name|escapejs }} {{ student.last_name|escapejs }}";
+
+    let currentCategory = "academic";
+
+    /*
+       The first sentence uses the learner's name.
+       Later sentences use he/she and his/her.
+       The teacher can freely change the pronouns while editing.
+    */
+
+    const suggestions = {
+
+        academic: [
+
+            {
+                first: true,
+                text: `${studentName} has demonstrated excellent academic ability and consistently produces work of a very high standard.`
+            },
+            {
+                first: false,
+                text: `He/She understands new concepts quickly and applies the knowledge gained confidently when completing class activities.`
+            },
+            {
+                first: false,
+                text: `His/Her written work is well organised, accurate and demonstrates a good understanding of the subjects studied.`
+            },
+            {
+                first: false,
+                text: `He/She participates actively in lessons and makes meaningful contributions to classroom discussions.`
+            },
+            {
+                first: false,
+                text: `His/Her performance reflects commitment, determination and a positive attitude towards learning.`
+            },
+            {
+                first: false,
+                text: `He/She is capable of handling challenging tasks and should continue working towards even higher academic achievement.`
+            },
+            {
+                first: false,
+                text: `He/She has shown encouraging improvement in areas that previously required additional attention.`
+            },
+            {
+                first: false,
+                text: `His/Her performance is satisfactory, although greater consistency in completing assignments would lead to better results.`
+            },
+            {
+                first: false,
+                text: `He/She needs to devote more time to difficult subjects and seek clarification whenever a concept is not fully understood.`
+            },
+            {
+                first: false,
+                text: `He/She should work on improving accuracy, concentration and confidence when answering questions.`
+            },
+            {
+                first: false,
+                text: `His/Her academic progress would improve through regular revision and a more consistent approach to schoolwork.`
+            },
+            {
+                first: false,
+                text: `He/She has the potential to perform better and should approach every learning activity with greater seriousness.`
+            },
+            {
+                first: false,
+                text: `He/She demonstrates good reading and comprehension skills and should continue developing these important abilities.`
+            },
+            {
+                first: false,
+                text: `His/Her written expression would benefit from more practice in sentence construction, spelling and punctuation.`
+            },
+            {
+                first: false,
+                text: `He/She should pay closer attention to instructions and check completed work before submitting it.`
+            }
+
+        ],
+
+        classroom: [
+
+            {
+                first: true,
+                text: `${studentName} is an active member of the class and contributes positively to classroom learning activities.`
+            },
+            {
+                first: false,
+                text: `He/She listens attentively during lessons and responds appropriately to questions asked by the teacher.`
+            },
+            {
+                first: false,
+                text: `He/She works well independently and is also able to cooperate with classmates during group activities.`
+            },
+            {
+                first: false,
+                text: `His/Her participation in class discussions shows curiosity and a willingness to learn from others.`
+            },
+            {
+                first: false,
+                text: `He/She should develop greater confidence when expressing ideas and answering questions in front of others.`
+            },
+            {
+                first: false,
+                text: `He/She completes most assigned classroom activities and should continue maintaining this positive habit.`
+            },
+            {
+                first: false,
+                text: `He/She sometimes requires reminders to remain focused and complete tasks within the allocated time.`
+            },
+            {
+                first: false,
+                text: `His/Her concentration during lessons needs improvement, particularly when independent work is being undertaken.`
+            },
+            {
+                first: false,
+                text: `He/She shows enthusiasm during practical activities and benefits from opportunities to learn through participation.`
+            },
+            {
+                first: false,
+                text: `He/She should make better use of lesson time by remaining attentive and completing activities promptly.`
+            },
+            {
+                first: false,
+                text: `His/Her organisation of books and learning materials is improving and should be maintained.`
+            },
+            {
+                first: false,
+                text: `He/She is encouraged to ask questions whenever clarification is needed rather than remaining uncertain.`
+            }
+
+        ],
+
+        behaviour: [
+
+            {
+                first: true,
+                text: `${studentName} generally demonstrates good conduct and shows respect towards teachers and fellow learners.`
+            },
+            {
+                first: false,
+                text: `He/She interacts positively with classmates and contributes to maintaining a friendly classroom environment.`
+            },
+            {
+                first: false,
+                text: `He/She follows classroom rules and responds positively to guidance and correction.`
+            },
+            {
+                first: false,
+                text: `His/Her attitude towards school responsibilities is encouraging and should be maintained.`
+            },
+            {
+                first: false,
+                text: `He/She should continue developing patience, self-discipline and respect for the opinions of others.`
+            },
+            {
+                first: false,
+                text: `He/She needs to exercise greater self-control and avoid activities that distract others during lessons.`
+            },
+            {
+                first: false,
+                text: `He/She should take greater responsibility for personal conduct and demonstrate maturity in daily interactions.`
+            },
+            {
+                first: false,
+                text: `He/She is encouraged to become more responsible when handling school property and completing assigned duties.`
+            },
+            {
+                first: false,
+                text: `His/Her willingness to cooperate with others is a positive quality that should continue to develop.`
+            },
+            {
+                first: false,
+                text: `He/She should demonstrate greater consistency in following instructions and respecting classroom expectations.`
+            }
+
+        ],
+
+        home: [
+
+            {
+                first: true,
+                text: `${studentName} would benefit from additional academic support and regular supervision of schoolwork at home.`
+            },
+            {
+                first: false,
+                text: `He/She should spend time each day reading age-appropriate books and practising reading aloud to improve fluency and comprehension.`
+            },
+            {
+                first: false,
+                text: `His/Her parents or guardians are encouraged to provide a quiet study environment and establish a consistent daily revision timetable.`
+            },
+            {
+                first: false,
+                text: `He/She should practise mathematical operations regularly, particularly addition, subtraction, multiplication and division.`
+            },
+            {
+                first: false,
+                text: `He/She would benefit from solving additional mathematics problems at home to strengthen accuracy and problem-solving skills.`
+            },
+            {
+                first: false,
+                text: `His/Her spelling, handwriting and sentence construction can improve through regular writing exercises and dictation practice.`
+            },
+            {
+                first: false,
+                text: `He/She should revise notes covered in class each day instead of waiting until examinations are approaching.`
+            },
+            {
+                first: false,
+                text: `Parents or guardians should regularly check his/her exercise books, homework and completed assignments.`
+            },
+            {
+                first: false,
+                text: `He/She is encouraged to read short passages and answer comprehension questions at home to develop understanding and vocabulary.`
+            },
+            {
+                first: false,
+                text: `His/Her family can support learning by asking questions about topics covered at school and encouraging him/her to explain what has been learnt.`
+            },
+            {
+                first: false,
+                text: `He/She should complete all homework on time and seek assistance whenever a task is difficult to understand.`
+            },
+            {
+                first: false,
+                text: `Regular practice of multiplication tables and mental arithmetic would strengthen his/her confidence in mathematics.`
+            },
+            {
+                first: false,
+                text: `He/She should reduce unnecessary distractions during study time and give full attention to revision activities.`
+            },
+            {
+                first: false,
+                text: `Parents and guardians are encouraged to monitor his/her progress and communicate with the school whenever additional support is required.`
+            },
+            {
+                first: false,
+                text: `He/She should develop a habit of reading newspapers, storybooks and other suitable learning materials to broaden general knowledge.`
+            },
+            {
+                first: false,
+                text: `His/Her progress would benefit from consistent encouragement, supervision and positive reinforcement at home.`
+            },
+            {
+                first: false,
+                text: `He/She should practise writing short paragraphs and summaries to improve written communication skills.`
+            },
+            {
+                first: false,
+                text: `Parents are encouraged to ensure that he/she gets adequate time for homework, revision and rest.`
+            }
+
+        ],
+
+        recommendations: [
+
+            {
+                first: true,
+                text: `${studentName} has the ability to make further progress and is encouraged to remain committed to academic improvement.`
+            },
+            {
+                first: false,
+                text: `He/She should set realistic academic goals and work consistently towards achieving them.`
+            },
+            {
+                first: false,
+                text: `His/Her progress should be supported through regular communication between the teacher and parents or guardians.`
+            },
+            {
+                first: false,
+                text: `He/She is encouraged to seek assistance early whenever difficulties arise in any subject.`
+            },
+            {
+                first: false,
+                text: `He/She should take greater initiative in personal learning by completing additional exercises and revising independently.`
+            },
+            {
+                first: false,
+                text: `His/Her confidence can be strengthened by participating more actively in class and attempting challenging questions.`
+            },
+            {
+                first: false,
+                text: `He/She should maintain a balanced routine that allows sufficient time for schoolwork, revision and rest.`
+            },
+            {
+                first: false,
+                text: `Parents and guardians are encouraged to work closely with the school to support his/her academic and personal development.`
+            },
+            {
+                first: false,
+                text: `He/She should aim for greater consistency in attendance, punctuality and completion of assigned work.`
+            },
+            {
+                first: false,
+                text: `With continued effort, appropriate guidance and regular practice, he/she can achieve better academic results.`
+            },
+            {
+                first: false,
+                text: `He/She should take advantage of available learning resources and ask for guidance whenever necessary.`
+            },
+            {
+                first: false,
+                text: `His/Her overall development will benefit from a combination of academic practice, responsible behaviour and active participation.`
+            },
+            {
+                first: false,
+                text: `He/She is encouraged to approach the next term with renewed determination and a positive attitude towards learning.`
+            }
+
+        ]
+
+    };
+
+
+    const categoryNames = {
+        academic: "Academic suggestions",
+        classroom: "Classroom participation",
+        behaviour: "Behaviour and discipline",
+        home: "Home practice and parental support",
+        recommendations: "Recommendations"
+    };
+
+
+    function getCurrentSentence() {
+
+        const position = textarea.selectionStart;
+        const beforeCursor = textarea.value.substring(0, position);
+
+        const parts = beforeCursor.split(/[.!?]+/);
+
+        return parts[parts.length - 1].toLowerCase().trim();
+
+    }
+
+
+    function getRelevantSuggestions(category) {
+
+        const currentText = getCurrentSentence();
+
+        const words = currentText
+            .split(/\s+/)
+            .filter(word => word.length > 3);
+
+        const allSuggestions = suggestions[category];
+
+        if (!words.length) {
+            return allSuggestions;
+        }
+
+        const matches = allSuggestions.filter(item => {
+
+            const text = item.text.toLowerCase();
+
+            return words.some(word => {
+
+                const cleanWord = word.replace(/[^a-z]/g, "");
+
+                return cleanWord.length > 3 && text.includes(cleanWord);
+
+            });
+
+        });
+
+        return matches.length ? matches : allSuggestions;
+
+    }
+
+
+    function renderSuggestions() {
+
+        suggestionHeading.textContent = categoryNames[currentCategory];
+
+        suggestionList.innerHTML = "";
+
+        const relevant = getRelevantSuggestions(currentCategory);
+
+        relevant.forEach(item => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "suggestion-item";
+
+            const label = document.createElement("strong");
+
+            label.textContent = item.first
+                ? "Opening sentence"
+                : "Suggested sentence";
+
+            const content = document.createElement("span");
+
+            content.textContent = item.text;
+
+            button.appendChild(label);
+            button.appendChild(content);
+
+            button.addEventListener("click", function () {
+
+                insertSuggestion(item.text);
+
+            });
+
+            suggestionList.appendChild(button);
+
+        });
+
+    }
+
+
+    function insertSuggestion(text) {
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+
+        const before = textarea.value.substring(0, start);
+        const after = textarea.value.substring(end);
+
+        let insertion = text;
+
+        if (before.trim().length > 0) {
+
+            const trimmedBefore = before.trimEnd();
+
+            if (!/[.!?]$/.test(trimmedBefore)) {
+                insertion = ". " + text;
+            } else {
+                insertion = " " + text;
+            }
+
+        }
+
+        if (after.trim().length > 0) {
+            insertion += " ";
+        }
+
+        textarea.value =
+            before + insertion + after;
+
+        const newPosition =
+            (before + insertion).length;
+
+        textarea.focus();
+        textarea.setSelectionRange(newPosition, newPosition);
+
+        updateSentenceCount();
+        renderSuggestions();
+
+    }
+
+
+    function updateSentenceCount() {
+
+        const text = textarea.value.trim();
+
+        if (!text) {
+
+            sentenceCount.textContent = "0 sentences";
+            sentenceFeedback.textContent = "";
+            return;
+
+        }
+
+        const sentences = text
+            .split(/[.!?]+/)
+            .filter(sentence => sentence.trim().length > 0);
+
+        const count = sentences.length;
+
+        sentenceCount.textContent =
+            count + (count === 1 ? " sentence" : " sentences");
+
+        if (count < 7) {
+
+            sentenceFeedback.textContent =
+                "Consider adding more detail. Aim for 7–9 sentences.";
+
+            sentenceFeedback.className =
+                "mt-3 text-sm font-semibold text-amber-600";
+
+        } else if (count <= 9) {
+
+            sentenceFeedback.textContent =
+                "Good comment length. Your comment is within the recommended range.";
+
+            sentenceFeedback.className =
+                "mt-3 text-sm font-semibold text-green-600";
+
+        } else {
+
+            sentenceFeedback.textContent =
+                "Your comment is longer than recommended. Consider keeping it concise.";
+
+            sentenceFeedback.className =
+                "mt-3 text-sm font-semibold text-blue-600";
+
+        }
+
+    }
+
+
+    categoryButtons.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            categoryButtons.forEach(item => {
+                item.classList.remove("active-category");
+            });
+
+            this.classList.add("active-category");
+
+            currentCategory = this.dataset.category;
+
+            renderSuggestions();
+
+        });
+
+    });
+
+
+    textarea.addEventListener("input", function () {
+
+        updateSentenceCount();
+        renderSuggestions();
+
+    });
+
+
+    textarea.addEventListener("click", renderSuggestions);
+    textarea.addEventListener("keyup", renderSuggestions);
+
+
+    document.getElementById("clearComment").addEventListener("click", function () {
+
+        if (confirm("Are you sure you want to clear the teacher's comment?")) {
+
+            textarea.value = "";
+            updateSentenceCount();
+            renderSuggestions();
+            textarea.focus();
+
+        }
+
+    });
+
+
+    updateSentenceCount();
+    renderSuggestions();
+
+});
+
+</script>
+
+{% endblock %}

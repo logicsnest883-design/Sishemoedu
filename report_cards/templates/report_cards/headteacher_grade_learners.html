@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ grade.name }} Report Cards{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-50 py-8">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+        <div class="mb-7">
+
+            <a href="{% url 'report_cards:headteacher_report_grades' %}?term={{ selected_term|urlencode }}&year={{ selected_year }}"
+               class="text-blue-700 font-semibold">
+                ← Back to Grades
+            </a>
+
+            <h1 class="text-3xl font-extrabold text-gray-900 mt-5">
+                {{ grade.name }}
+            </h1>
+
+            <p class="text-gray-500 mt-2">
+                Select a learner to inspect and review their report card.
+            </p>
+
+        </div>
+
+        <!-- FILTERS -->
+        <form method="GET"
+              class="bg-white rounded-2xl shadow-sm border p-5 mb-7">
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        Academic Term
+                    </label>
+
+                    <select name="term"
+                            class="w-full border rounded-xl p-3 bg-white">
+
+                        {% for value, label in terms %}
+                            <option value="{{ value }}"
+                                {% if selected_term == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        Year
+                    </label>
+
+                    <input type="number"
+                           name="year"
+                           value="{{ selected_year }}"
+                           min="2000"
+                           max="2100"
+                           class="w-full border rounded-xl p-3">
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit"
+                            class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl p-3">
+                        Apply Filters
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+
+            <div class="p-5 border-b flex flex-wrap justify-between gap-3 items-center">
+
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">
+                        Learner List
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        {{ selected_term }} · {{ selected_year }}
+                    </p>
+                </div>
+
+                <span class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-bold">
+                    {{ learner_rows|length }} Learners
+                </span>
+
+            </div>
+
+            <div class="divide-y">
+
+                {% for item in learner_rows %}
+
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50">
+
+                        <div class="flex items-center gap-4">
+
+                            {% if item.student.photo %}
+                                <img src="{{ item.student.photo.url }}"
+                                     alt="{{ item.student.first_name }}"
+                                     class="w-14 h-14 rounded-full object-cover border">
+                            {% else %}
+                                <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-bold">
+                                    {{ item.student.first_name|first|upper }}
+                                </div>
+                            {% endif %}
+
+                            <div>
+                                <h3 class="font-bold text-gray-900">
+                                    {{ item.student.first_name }}
+                                    {{ item.student.last_name }}
+                                </h3>
+
+                                <p class="text-sm text-gray-500">
+                                    {{ grade.name }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+
+                            {% if item.report %}
+
+                                {% if item.report.status == "draft" %}
+                                    <span class="bg-gray-100 text-gray-700 px-3 py-2 rounded-full text-xs font-bold">
+                                        Draft
+                                    </span>
+
+                                {% elif item.report.status == "submitted" %}
+                                    <span class="bg-amber-100 text-amber-800 px-3 py-2 rounded-full text-xs font-bold">
+                                        Awaiting Review
+                                    </span>
+
+                                {% elif item.report.status == "published" %}
+                                    <span class="bg-green-100 text-green-800 px-3 py-2 rounded-full text-xs font-bold">
+                                        Published
+                                    </span>
+                                {% endif %}
+
+                                <a href="{% url 'report_cards:headteacher_report_card' item.student.id selected_term selected_year %}"
+                                   class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold">
+                                    Open Report Card →
+                                </a>
+
+                            {% else %}
+
+                                <span class="bg-red-50 text-red-700 px-4 py-2 rounded-xl text-sm font-semibold">
+                                    Not yet prepared
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="p-12 text-center">
+                        <p class="text-gray-500">
+                            There are no learners registered in this grade.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

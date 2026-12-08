@@ -23,6 +23,7 @@ urlpatterns = [
     path("games/", include("games.urls")),
     path("admin/timetables/", include("timetables.urls")),
     path("graduation-quiz/", include("graduation_quiz.urls")),
+    path("report-cards/", include("report_cards.urls")),
 ]
 
 # Serve media files during development

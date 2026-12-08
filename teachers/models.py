@@ -15,6 +15,32 @@ class TestType(models.TextChoices):
     END_TERM = "End of Term Test", "End of Term Test"
 
 
+
+TEST_ORDER = [
+    "1st Fortnight Test",
+    "1st Monthly Test",
+    "Mid-Term Test",
+    "2nd Fortnight Test",
+    "2nd Monthly Test",
+    "End of Term Test",
+]
+
+class Meta:
+    ordering = ["test_date", "id"]
+    constraints = [
+        models.UniqueConstraint(
+            fields=[
+                "grade",
+                "subject",
+                "test_type",
+                "term",
+                "year",
+            ],
+            name="unique_test_per_period"
+        )
+    ]
+
+
 # Test model
 class Test(models.Model):
 

@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "games",
     'timetables',
     'graduation_quiz',
+    'report_cards',
 ]
 
 MIDDLEWARE = [
@@ -146,9 +147,13 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
-
-STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STATIC_URL = 'static/'
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
 
 STORAGES = {
     "default": {

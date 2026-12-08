@@ -7,15 +7,9 @@ from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.core.exceptions import PermissionDenied
 
-from students.models import Student
+from students.models import Student, Grade
 from teachers.models import Test, StudentScore
 from .models import ReportCard, ReportComment, ReportCommentSuggestion
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.shortcuts import render, get_object_or_404
-from django.utils import timezone
-
-from students.models import Student, Grade
-from .models import ReportCard
 
 
 TEST_ORDER = [
@@ -30,7 +24,6 @@ TEST_ORDER = [
 
 def is_school_admin(user):
     return user.is_authenticated and user.is_staff
-
 
 
 def get_report_data(report):
@@ -138,7 +131,7 @@ def parent_report_card(request, student_id, term, year):
     parent = profile.parent_profile
 
     child = get_object_or_404(
-        Student,
+        Student.objects.select_related("profile", "profile__user"),
         id=student_id,
         parent=parent
     )
@@ -167,6 +160,8 @@ def parent_report_card(request, student_id, term, year):
     context = {
         "report": report,
         "child": child,
+        "student": child,
+        "student_full_name": child.profile.user.get_full_name(),
         "comments": comments,
         **get_report_data(report),
     }
@@ -186,7 +181,7 @@ def teacher_report_card(request, student_id, term, year):
         raise PermissionDenied
 
     student = get_object_or_404(
-        Student,
+        Student.objects.select_related("profile", "profile__user"),
         id=student_id,
         grade__teacher=profile
     )
@@ -207,6 +202,7 @@ def teacher_report_card(request, student_id, term, year):
     context = {
         "report": report,
         "student": student,
+        "student_full_name": student.profile.user.get_full_name(),
         "comments": comments,
         "suggestions": suggestions,
         **get_report_data(report),
@@ -222,7 +218,10 @@ def teacher_report_card(request, student_id, term, year):
 @login_required
 @user_passes_test(is_school_admin, login_url="/admin/login/")
 def headteacher_report_card(request, student_id, term, year):
-    student = get_object_or_404(Student, id=student_id)
+    student = get_object_or_404(
+        Student.objects.select_related("profile", "profile__user"),
+        id=student_id
+    )
 
     report = get_object_or_404(
         ReportCard,
@@ -240,6 +239,7 @@ def headteacher_report_card(request, student_id, term, year):
 
     context = {
         "student": student,
+        "student_full_name": student.profile.user.get_full_name(),
         "report": report,
         "comments": comments,
         "suggestions": suggestions,
@@ -477,9 +477,6 @@ def save_parent_comment(request, report_id):
     )
 
 
-
-
-
 @login_required
 def teacher_report_cards_list(request):
     profile = request.user.userprofile
@@ -508,7 +505,13 @@ def teacher_report_cards_list(request):
 
     students = Student.objects.filter(
         grade=grade
-    ).order_by("first_name", "last_name")
+    ).select_related(
+        "profile",
+        "profile__user"
+    ).order_by(
+        "profile__user__first_name",
+        "profile__user__last_name"
+    )
 
     return render(
         request,
@@ -521,15 +524,6 @@ def teacher_report_cards_list(request):
             "terms": terms,
         }
     )
-
-
-
-
-
-
-
-def is_school_admin(user):
-    return user.is_authenticated and user.is_staff
 
 
 @login_required
@@ -618,7 +612,13 @@ def headteacher_grade_learners(request, grade_id):
 
     students = Student.objects.filter(
         grade=grade
-    ).order_by("first_name", "last_name")
+    ).select_related(
+        "profile",
+        "profile__user"
+    ).order_by(
+        "profile__user__first_name",
+        "profile__user__last_name"
+    )
 
     reports = ReportCard.objects.filter(
         student__grade=grade,

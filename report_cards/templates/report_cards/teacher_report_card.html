@@ -277,7 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const sentenceFeedback = document.getElementById("sentenceFeedback");
     const categoryButtons = document.querySelectorAll(".category-button");
 
-    const studentName = "{{ student.first_name|escapejs }} {{ student.last_name|escapejs }}";
+    const studentName = "{{ student_full_name|escapejs }}";
 
     let currentCategory = "academic";
 

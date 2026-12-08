@@ -1,3 +1,4 @@
+
 {% load static %}
 
 {% block title %}Academic Report Card{% endblock %}
@@ -159,10 +160,9 @@
 
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600">
-                                    <th class="text-left px-2 sm:px-4 py-3 w-[34%]">Subject</th>
-                                    <th class="text-center px-1 sm:px-3 py-3 w-[20%]">Score</th>
-                                    <th class="text-center px-1 sm:px-3 py-3 w-[18%]">Average</th>
-                                    <th class="text-center px-1 sm:px-3 py-3 w-[28%]">Performance</th>
+                                    <th class="text-left px-2 sm:px-4 py-3 w-[40%]">Subject</th>
+                                    <th class="text-center px-1 sm:px-3 py-3 w-[30%]">Marks (%)</th>
+                                    <th class="text-center px-1 sm:px-3 py-3 w-[30%]">Performance</th>
                                 </tr>
                             </thead>
 
@@ -176,19 +176,11 @@
                                             {{ item.subject }}
                                         </td>
 
-                                        <td class="px-1 sm:px-3 py-3 text-center font-semibold text-slate-700 break-words">
-                                            {% if item.score is not None %}
-                                                {{ item.score }}/{{ item.max_score }}
-                                            {% else %}
-                                                <span class="text-slate-400">—</span>
-                                            {% endif %}
-                                        </td>
-
                                         <td class="px-1 sm:px-3 py-3 text-center font-bold text-slate-800">
                                             {% if item.percentage is not None %}
                                                 {{ item.percentage }}%
                                             {% else %}
-                                                —
+                                                <span class="text-slate-400">—</span>
                                             {% endif %}
                                         </td>
 
@@ -213,7 +205,7 @@
                                 {% empty %}
 
                                     <tr>
-                                        <td colspan="4" class="px-3 py-6 text-center text-slate-400">
+                                        <td colspan="3" class="px-3 py-6 text-center text-slate-400">
                                             No assessments recorded for this period.
                                         </td>
                                     </tr>

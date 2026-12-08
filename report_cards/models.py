@@ -14,6 +14,7 @@ class ReportCard(models.Model):
     STATUS_CHOICES = [
         ("draft", "Draft"),
         ("submitted", "Submitted for Review"),
+        ("returned", "Returned for Corrections"),
         ("published", "Published"),
     ]
 
@@ -113,6 +114,7 @@ class ReportComment(models.Model):
     )
 
     headteacher_comment = models.TextField(blank=True)
+    headteacher_return_reason = models.TextField(blank=True)
 
     headteacher_suggestion = models.ForeignKey(
         ReportCommentSuggestion,

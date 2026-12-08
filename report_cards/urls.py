@@ -69,4 +69,9 @@ urlpatterns = [
         views.headteacher_grade_learners,
         name="headteacher_grade_learners",
     ),
+    path(
+    "headteacher/return/<int:report_id>/",
+    views.return_report_to_teacher,
+    name="return_report_to_teacher"
+    ),
 ]

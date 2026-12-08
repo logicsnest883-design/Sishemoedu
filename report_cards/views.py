@@ -10,6 +10,7 @@ from django.core.exceptions import PermissionDenied
 from students.models import Student, Grade
 from teachers.models import Test, StudentScore
 from .models import ReportCard, ReportComment, ReportCommentSuggestion
+from django.views.decorators.http import require_POST
 
 
 TEST_ORDER = [
@@ -267,7 +268,7 @@ def save_teacher_comment(request, report_id):
         student__grade__teacher=profile
     )
 
-    if report.status != "draft":
+    if report.status not in ["draft", "returned"]:
         messages.error(request, "This report has already been submitted.")
         return redirect(
             "report_cards:teacher_report_card",
@@ -315,6 +316,7 @@ def save_teacher_comment(request, report_id):
     )
 
 
+
 @login_required
 @require_POST
 def submit_teacher_report(request, report_id):
@@ -331,7 +333,7 @@ def submit_teacher_report(request, report_id):
 
     comments = get_object_or_404(ReportComment, report=report)
 
-    if report.status != "draft":
+    if report.status not in ["draft", "returned"]:
         messages.error(request, "This report has already been submitted.")
 
     elif not comments.teacher_comment.strip():
@@ -339,12 +341,19 @@ def submit_teacher_report(request, report_id):
 
     else:
         comments.teacher_submitted_at = timezone.now()
+
+        # Clear the previous return reason when the teacher resubmits.
+        comments.headteacher_return_reason = ""
+
         comments.save()
 
         report.status = "submitted"
         report.save(update_fields=["status", "updated_at"])
 
-        messages.success(request, "Report submitted to the headteacher.")
+        messages.success(
+            request,
+            "Report resubmitted successfully to the headteacher."
+        )
 
     return redirect(
         "report_cards:teacher_report_card",
@@ -650,4 +659,51 @@ def headteacher_grade_learners(request, grade_id):
             "selected_term": term,
             "selected_year": year,
         }
+    )
+
+
+
+@login_required
+@user_passes_test(is_school_admin)
+@require_POST
+def return_report_to_teacher(request, report_id):
+    report = get_object_or_404(
+        ReportCard.objects.select_related("student", "student__grade"),
+        id=report_id
+    )
+
+    if report.status != "submitted":
+        return redirect(
+            "report_cards:headteacher_report_card",
+            student_id=report.student_id,
+            term=report.term,
+            year=report.year
+        )
+
+    reason = request.POST.get("return_reason", "").strip()
+
+    if not reason:
+        return redirect(
+            "report_cards:headteacher_report_card",
+            student_id=report.student_id,
+            term=report.term,
+            year=report.year
+        )
+
+    comments, created = ReportComment.objects.get_or_create(report=report)
+
+    comments.headteacher_return_reason = reason
+    comments.headteacher_comment = ""
+    comments.headteacher_suggestion = None
+    comments.headteacher_submitted_at = None
+    comments.save()
+
+    report.status = "returned"
+    report.save(update_fields=["status", "updated_at"])
+
+    return redirect(
+        "report_cards:headteacher_report_card",
+        student_id=report.student_id,
+        term=report.term,
+        year=report.year
     )

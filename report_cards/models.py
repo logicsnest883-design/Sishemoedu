@@ -145,3 +145,14 @@ class ReportComment(models.Model):
 
     def __str__(self):
         return f"Comments - {self.report}"
+
+class HeadteacherSignature(models.Model):
+
+    signature = models.ImageField(
+        upload_to="report_cards/signatures/"
+    )
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "Headteacher Digital Signature"

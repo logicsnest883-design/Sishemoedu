@@ -9,7 +9,7 @@ from django.core.exceptions import PermissionDenied
 
 from students.models import Student, Grade
 from teachers.models import Test, StudentScore
-from .models import ReportCard, ReportComment, ReportCommentSuggestion
+from .models import ReportCard, ReportComment, ReportCommentSuggestion, HeadteacherSignature
 from django.views.decorators.http import require_POST
 
 
@@ -155,6 +155,7 @@ def parent_report_card(request, student_id, term, year):
         year=year,
         status="published"
     )
+    headteacher_signature = HeadteacherSignature.objects.first()
 
     comments, created = ReportComment.objects.get_or_create(report=report)
 
@@ -164,6 +165,7 @@ def parent_report_card(request, student_id, term, year):
         "student": child,
         "student_full_name": child.profile.user.get_full_name(),
         "comments": comments,
+        "headteacher_signature": headteacher_signature,
         **get_report_data(report),
     }
 
@@ -199,6 +201,7 @@ def teacher_report_card(request, student_id, term, year):
         role="teacher",
         is_active=True
     )
+    headteacher_signature = HeadteacherSignature.objects.first()
 
     context = {
         "report": report,
@@ -206,6 +209,7 @@ def teacher_report_card(request, student_id, term, year):
         "student_full_name": student.profile.user.get_full_name(),
         "comments": comments,
         "suggestions": suggestions,
+        "headteacher_signature": headteacher_signature,
         **get_report_data(report),
     }
 
@@ -237,6 +241,7 @@ def headteacher_report_card(request, student_id, term, year):
         role="headteacher",
         is_active=True
     )
+    headteacher_signature = HeadteacherSignature.objects.first()
 
     context = {
         "student": student,
@@ -244,6 +249,7 @@ def headteacher_report_card(request, student_id, term, year):
         "report": report,
         "comments": comments,
         "suggestions": suggestions,
+        "headteacher_signature": headteacher_signature,
         **get_report_data(report),
     }
 

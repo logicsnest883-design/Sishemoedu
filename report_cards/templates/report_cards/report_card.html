@@ -350,6 +350,13 @@
                 </div>
 
                 <div class="signature">
+
+                    {% if headteacher_signature and headteacher_signature.signature %}
+                        <img src="{{ headteacher_signature.signature.url }}"
+                             alt="Headteacher Digital Signature"
+                             class="headteacher-signature-image">
+                    {% endif %}
+
                     <p>Headteacher</p>
                     <span>Name and Signature</span>
                 </div>
@@ -507,6 +514,16 @@
         color: #64748b;
         display: block;
         margin-top: 4px;
+    }
+
+    /* HEADTEACHER DIGITAL SIGNATURE */
+    .headteacher-signature-image {
+        display: block;
+        width: 100%;
+        max-width: 145px;
+        height: 55px;
+        object-fit: contain;
+        margin: 0 auto 5px;
     }
 
     .results-table {

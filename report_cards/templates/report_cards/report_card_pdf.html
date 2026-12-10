@@ -1,0 +1,896 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ student_full_name }} - Report Card</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .toolbar {
+            max-width: 210mm;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .download-button {
+            background: #0f766e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .assessment-page,
+        .final-page {
+            width: 210mm;
+            min-height: 280mm;
+            margin: 0 auto 20px;
+            padding: 8mm;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,.12);
+            position: relative;
+        }
+
+        .school-header {
+            background: linear-gradient(120deg, #0f172a, #064e4b, #0f766e);
+            color: white;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .school-logo {
+            width: 65px;
+            height: 65px;
+            background: white;
+            border-radius: 8px;
+            padding: 5px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .school-name {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .school-subtitle {
+            font-size: 10px;
+            color: #ccfbf1;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .term-label {
+            display: inline-block;
+            margin-top: 7px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .student-information {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 14px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .student-photo {
+            width: 65px;
+            height: 65px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .student-details {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px 18px;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .info-value {
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        .section-title {
+            margin: 13px 0 8px;
+        }
+
+        .section-title p {
+            color: #0f766e;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin: 0 0 3px;
+        }
+
+        .section-title h2 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 900;
+        }
+
+        .assessment-section {
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 10px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .assessment-header {
+            background: linear-gradient(110deg, #0f172a, #115e59);
+            color: white;
+            padding: 7px 11px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .assessment-logo {
+            width: 34px;
+            height: 34px;
+            background: white;
+            border-radius: 5px;
+            padding: 3px;
+            object-fit: contain;
+        }
+
+        .assessment-number {
+            color: #99f6e4;
+            font-size: 8px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .assessment-name {
+            font-size: 12px;
+            font-weight: 900;
+            margin-top: 3px;
+        }
+
+        .subject-count {
+            margin-left: auto;
+            font-size: 9px;
+            font-weight: bold;
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 20px;
+            padding: 4px 9px;
+            white-space: nowrap;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 10px;
+        }
+
+        .results-table th {
+            background: #f1f5f9;
+            color: #475569;
+            text-align: center;
+            font-size: 9px;
+            text-transform: uppercase;
+            padding: 6px 8px;
+        }
+
+        .results-table th:first-child {
+            text-align: left;
+            width: 40%;
+        }
+
+        .results-table td {
+            padding: 5px 8px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .results-table td:first-child {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .excellent {
+            color: #059669;
+            font-weight: bold;
+        }
+
+        .good {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .improve {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .attention {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .not-graded {
+            color: #94a3b8;
+        }
+
+        .assessment-summary {
+            background: #f0fdfa;
+            border-top: 1px solid #ccfbf1;
+            padding: 8px 10px;
+        }
+
+        .summary-heading {
+            color: #115e59;
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .summary-box {
+            background: white;
+            border: 1px solid #ccfbf1;
+            border-radius: 6px;
+            padding: 7px 9px;
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-size: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .summary-value {
+            color: #0f172a;
+            font-size: 15px;
+            font-weight: 900;
+            margin-top: 4px;
+        }
+
+        /* FINAL PAGE */
+
+        .overall-summary {
+            background: linear-gradient(125deg, #0f172a, #064e3b);
+            color: white;
+            padding: 17px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .overall-summary h2 {
+            font-size: 18px;
+            margin: 5px 0 12px;
+        }
+
+        .overall-label {
+            color: #ccfbf1;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .overall-value {
+            font-size: 21px;
+            font-weight: 900;
+            margin-top: 5px;
+        }
+
+        .comments-heading {
+            margin: 17px 0 9px;
+        }
+
+        .comments-heading p {
+            color: #0f766e;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin: 0 0 3px;
+        }
+
+        .comments-heading h2 {
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .comment-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-bottom: 9px;
+            position: relative;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .comment-heading {
+            background: #f1f5f9;
+            padding: 8px 11px;
+            font-size: 11px;
+            font-weight: 900;
+            color: #1e293b;
+        }
+
+        .comment-content {
+            padding: 10px 12px;
+            min-height: 48px;
+            color: #475569;
+            font-size: 11px;
+            line-height: 1.5;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .headteacher-comment-box {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .headteacher-comment-box .comment-content {
+            position: relative;
+            z-index: 1;
+            min-height: 115px;
+            padding-right: 145px;
+        }
+
+        .report-card-stamp {
+            position: absolute;
+            width: 125px;
+            height: 125px;
+            object-fit: contain;
+            right: 8px;
+            bottom: 3px;
+            opacity: .65;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .signatures {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 45px;
+        }
+
+        .signature {
+            border-top: 1.5px solid #64748b;
+            text-align: center;
+            padding-top: 8px;
+            position: relative;
+        }
+
+        .signature p {
+            font-size: 10px;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .signature span {
+            display: block;
+            font-size: 8px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .headteacher-signature {
+            position: relative;
+            padding-top: 8px;
+        }
+
+        .headteacher-signature-image {
+            position: absolute;
+            width: 125px;
+            height: 48px;
+            max-width: 100%;
+            object-fit: contain;
+            left: 50%;
+            top: -43px;
+            transform: translateX(-50%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 7mm;
+            }
+
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                padding: 0 !important;
+            }
+
+            .toolbar {
+                display: none !important;
+            }
+
+            .assessment-page,
+            .final-page {
+                width: 100% !important;
+                min-height: 0 !important;
+                height: 283mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                background: white !important;
+                overflow: hidden;
+            }
+
+            .assessment-page {
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .assessment-page:last-of-type {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .assessment-section {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .results-table th,
+            .results-table td {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+            }
+
+            .school-header,
+            .assessment-header,
+            .assessment-summary,
+            .overall-summary,
+            .comment-heading {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .report-card-stamp {
+                opacity: .65 !important;
+            }
+
+            img {
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="toolbar">
+        <button class="download-button" onclick="window.print()">
+            Download PDF
+        </button>
+    </div>
+
+    {% for period in periods %}
+
+        {% if forloop.counter0|divisibleby:2 %}
+
+        <section class="assessment-page">
+
+            <!-- SCHOOL HEADER -->
+
+            <div class="school-header">
+
+                <img src="{% static 'images/logo.jpg' %}"
+                     alt="Sishemo School Logo"
+                     class="school-logo">
+
+                <div>
+                    <h1 class="school-name">
+                        SISHEMO EDUCATION TRUST
+                    </h1>
+
+                    <div class="school-subtitle">
+                        TERM ACADEMIC REPORT CARD
+                    </div>
+
+                    <div class="term-label">
+                        {{ report.term }} • {{ report.year }}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- STUDENT INFORMATION -->
+
+            <div class="student-information">
+
+                {% if student.photo %}
+                    <img src="{{ student.photo.url }}"
+                         alt="Student Photo"
+                         class="student-photo">
+                {% endif %}
+
+                <div class="student-details">
+
+                    <div>
+                        <div class="info-label">Student Name</div>
+                        <div class="info-value">{{ student_full_name }}</div>
+                    </div>
+
+                    <div>
+                        <div class="info-label">Class / Grade</div>
+                        <div class="info-value">{{ report.student.grade.name }}</div>
+                    </div>
+
+                    <div>
+                        <div class="info-label">Academic Year</div>
+                        <div class="info-value">{{ report.year }}</div>
+                    </div>
+
+                    <div>
+                        <div class="info-label">School Term</div>
+                        <div class="info-value">{{ report.term }}</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section-title">
+                <p>ACADEMIC RECORD</p>
+                <h2>Assessment Performance</h2>
+            </div>
+
+        {% endif %}
+
+        <!-- ASSESSMENT -->
+
+        <div class="assessment-section">
+
+            <div class="assessment-header">
+
+                <img src="{% static 'images/logo.jpg' %}"
+                     alt="School Logo"
+                     class="assessment-logo">
+
+                <div>
+                    <div class="assessment-number">
+                        ASSESSMENT {{ forloop.counter }}
+                    </div>
+
+                    <div class="assessment-name">
+                        {{ period.name }}
+                    </div>
+                </div>
+
+                <div class="subject-count">
+                    {{ period.subjects|length }} Subjects
+                </div>
+
+            </div>
+
+            <table class="results-table">
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Marks (%)</th>
+                        <th>Performance</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in period.subjects %}
+
+                        <tr>
+                            <td>{{ item.subject }}</td>
+
+                            <td>
+                                {% if item.percentage is not None %}
+                                    {{ item.percentage }}%
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.percentage is None %}
+                                    <span class="not-graded">Not Graded</span>
+                                {% elif item.percentage >= 80 %}
+                                    <span class="excellent">Excellent</span>
+                                {% elif item.percentage >= 60 %}
+                                    <span class="good">Good</span>
+                                {% elif item.percentage >= 40 %}
+                                    <span class="improve">Improve</span>
+                                {% else %}
+                                    <span class="attention">Attention</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="3">No assessments recorded for this period.</td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <div class="assessment-summary">
+
+                <div class="summary-heading">
+                    {{ period.name }} Summary
+                </div>
+
+                <div class="summary-grid">
+
+                    <div class="summary-box">
+                        <div class="summary-label">Total Obtained</div>
+                        <div class="summary-value">{{ period.total_score }}</div>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-label">Total Possible</div>
+                        <div class="summary-value">{{ period.total_max }}</div>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-label">Average</div>
+                        <div class="summary-value">{{ period.average }}%</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if forloop.counter|divisibleby:2 or forloop.last %}
+
+        </section>
+
+        {% endif %}
+
+    {% endfor %}
+
+
+    <!-- FINAL SUMMARY AND COMMENTS PAGE -->
+
+    <section class="final-page">
+
+        <div class="school-header">
+
+            <img src="{% static 'images/logo.jpg' %}"
+                 alt="Sishemo School Logo"
+                 class="school-logo">
+
+            <div>
+                <h1 class="school-name">
+                    SISHEMO EDUCATION TRUST
+                </h1>
+
+                <div class="school-subtitle">
+                    TERM ACADEMIC REPORT CARD
+                </div>
+
+                <div class="term-label">
+                    {{ report.term }} • {{ report.year }}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="student-information">
+
+            <div class="student-details">
+
+                <div>
+                    <div class="info-label">Student Name</div>
+                    <div class="info-value">{{ student_full_name }}</div>
+                </div>
+
+                <div>
+                    <div class="info-label">Class / Grade</div>
+                    <div class="info-value">{{ report.student.grade.name }}</div>
+                </div>
+
+                <div>
+                    <div class="info-label">Academic Year</div>
+                    <div class="info-value">{{ report.year }}</div>
+                </div>
+
+                <div>
+                    <div class="info-label">School Term</div>
+                    <div class="info-value">{{ report.term }}</div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- OVERALL SUMMARY -->
+
+        <div class="overall-summary">
+
+            <div class="overall-label">
+                FINAL ACADEMIC SUMMARY
+            </div>
+
+            <h2>Overall Term Performance</h2>
+
+            <div class="summary-grid">
+
+                <div>
+                    <div class="overall-label">Total Obtained</div>
+                    <div class="overall-value">{{ total_score }}</div>
+                </div>
+
+                <div>
+                    <div class="overall-label">Total Possible</div>
+                    <div class="overall-value">{{ total_max }}</div>
+                </div>
+
+                <div>
+                    <div class="overall-label">Overall Average</div>
+                    <div class="overall-value">{{ average }}%</div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMMENTS -->
+
+        <div class="comments-heading">
+            <p>ASSESSMENT AND GUIDANCE</p>
+            <h2>Academic Comments</h2>
+        </div>
+
+        <div class="comment-box">
+
+            <div class="comment-heading">
+                Class Teacher's Comment
+            </div>
+
+            <div class="comment-content">
+                {% if comments.teacher_comment %}
+                    {{ comments.teacher_comment }}
+                {% else %}
+                    No teacher comment yet.
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="comment-box headteacher-comment-box">
+
+            <div class="comment-heading">
+                Headteacher's Comment
+            </div>
+
+            <div class="comment-content">
+                {% if comments.headteacher_comment %}
+                    {{ comments.headteacher_comment }}
+                {% else %}
+                    No headteacher comment yet.
+                {% endif %}
+            </div>
+
+            {% if report_card_stamp and report_card_stamp.stamp %}
+                <img src="{{ report_card_stamp.stamp.url }}"
+                     alt="Official School Stamp"
+                     class="report-card-stamp">
+            {% endif %}
+
+        </div>
+
+        <div class="comment-box">
+
+            <div class="comment-heading">
+                Parent's Comment
+            </div>
+
+            <div class="comment-content">
+                {% if comments.parent_comment %}
+                    {{ comments.parent_comment }}
+                {% else %}
+                    No parent comment yet.
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- SIGNATURES -->
+
+        <div class="signatures">
+
+            <div class="signature">
+                <p>Class Teacher</p>
+                <span>Name and Signature</span>
+            </div>
+
+            <div class="signature headteacher-signature">
+
+                {% if headteacher_signature and headteacher_signature.signature %}
+                    <img src="{{ headteacher_signature.signature.url }}"
+                         alt="Headteacher Digital Signature"
+                         class="headteacher-signature-image">
+                {% endif %}
+
+                <p>Headteacher</p>
+                <span>Name and Signature</span>
+            </div>
+
+            <div class="signature">
+                <p>Parent / Guardian</p>
+                <span>Signature</span>
+            </div>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

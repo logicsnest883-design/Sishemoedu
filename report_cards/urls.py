@@ -74,4 +74,9 @@ urlpatterns = [
     views.return_report_to_teacher,
     name="return_report_to_teacher"
     ),
+    path(
+    "download/<int:student_id>/<str:term>/<int:year>/",
+    views.download_report_card,
+    name="download_report_card"
+    ),
 ]

@@ -1,3 +1,4 @@
+
 {% load static %}
 
 {% block title %}Academic Report Card{% endblock %}
@@ -6,15 +7,18 @@
 
     <!-- ACTIONS -->
     <div class="flex justify-between items-center gap-2 mb-5 print:hidden">
+
         <a href="javascript:history.back()"
            class="text-teal-700 font-bold text-sm hover:text-teal-900">
             ← Back
         </a>
 
-        <button onclick="window.print()"
-                class="bg-teal-700 hover:bg-teal-800 text-white px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg">
-            Print Report Card
-        </button>
+        <a href="{% url 'report_cards:download_report_card' student.id report.term report.year %}"
+           target="_blank"
+           class="bg-teal-700 hover:bg-teal-800 text-white px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg">
+            Download PDF
+        </a>
+
     </div>
 
     <div class="report-card bg-white border border-slate-200 shadow-xl rounded-2xl overflow-hidden">
@@ -80,16 +84,12 @@
 
                         <div class="min-w-0">
                             <p class="info-label">Student Name</p>
-                            <p class="info-value">
-                                {{ student_full_name }}
-                            </p>
+                            <p class="info-value">{{ student_full_name }}</p>
                         </div>
 
                         <div class="min-w-0">
                             <p class="info-label">Class / Grade</p>
-                            <p class="info-value">
-                                {{ report.student.grade.name }}
-                            </p>
+                            <p class="info-value">{{ report.student.grade.name }}</p>
                         </div>
 
                         <div>
@@ -125,7 +125,7 @@
 
                 <div class="assessment-section mb-6 rounded-2xl border border-slate-200 overflow-hidden">
 
-                    <!-- ASSESSMENT HEADER WITH LOGO -->
+                    <!-- ASSESSMENT HEADER -->
                     <div class="assessment-header flex items-center gap-3 px-3 sm:px-5 py-3">
 
                         <div class="bg-white rounded-xl p-1.5 w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center shadow-sm">
@@ -230,16 +230,12 @@
 
                             <div class="summary-box">
                                 <p class="summary-label">Total Obtained</p>
-                                <p class="summary-value">
-                                    {{ period.total_score }}
-                                </p>
+                                <p class="summary-value">{{ period.total_score }}</p>
                             </div>
 
                             <div class="summary-box">
                                 <p class="summary-label">Total Possible</p>
-                                <p class="summary-value">
-                                    {{ period.total_max }}
-                                </p>
+                                <p class="summary-value">{{ period.total_max }}</p>
                             </div>
 
                             <div class="summary-box">
@@ -298,6 +294,7 @@
 
                 <div class="grid grid-cols-1 gap-3">
 
+                    <!-- CLASS TEACHER COMMENT -->
                     <div class="comment-box">
                         <div class="comment-heading">
                             Class Teacher's Comment
@@ -311,13 +308,11 @@
                         </div>
                     </div>
 
-                    <!-- HEADTEACHER COMMENT WITH LARGE TRANSPARENT STAMP -->
-                    <div class="comment-box headteacher-comment-box">
-
+                    <!-- HEADTEACHER COMMENT -->
+                    <div class="comment-box">
                         <div class="comment-heading">
                             Headteacher's Comment
                         </div>
-
                         <div class="comment-content">
                             {% if comments.headteacher_comment %}
                                 {{ comments.headteacher_comment }}
@@ -325,15 +320,9 @@
                                 <span class="text-slate-400 italic">No headteacher comment yet.</span>
                             {% endif %}
                         </div>
-
-                        {% if report_card_stamp and report_card_stamp.stamp %}
-                            <img src="{{ report_card_stamp.stamp.url }}"
-                                 alt="Official School Stamp"
-                                 class="report-card-stamp">
-                        {% endif %}
-
                     </div>
 
+                    <!-- PARENT COMMENT -->
                     <div class="comment-box">
                         <div class="comment-heading">
                             Parent's Comment
@@ -348,6 +337,16 @@
                     </div>
 
                 </div>
+
+                <!-- OFFICIAL SCHOOL STAMP BELOW ALL COMMENTS -->
+                {% if report_card_stamp and report_card_stamp.stamp %}
+                    <div class="report-card-stamp-container">
+                        <img src="{{ report_card_stamp.stamp.url }}"
+                             alt="Official School Stamp"
+                             class="report-card-stamp">
+                    </div>
+                {% endif %}
+
             </div>
 
             <!-- SIGNATURES -->
@@ -505,29 +504,25 @@
         overflow-wrap: anywhere;
     }
 
-    /* HEADTEACHER COMMENT STAMP */
-    .headteacher-comment-box {
-        position: relative;
-        overflow: hidden;
-        isolation: isolate;
-    }
-
-    .headteacher-comment-box .comment-content {
-        position: relative;
-        z-index: 1;
-        min-height: 165px;
-        padding-right: 170px;
+    /* LARGE TRANSPARENT STAMP BELOW ALL COMMENTS */
+    .report-card-stamp-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-top: 25px;
+        margin-bottom: 15px;
+        page-break-inside: avoid;
+        break-inside: avoid;
     }
 
     .report-card-stamp {
-        position: absolute;
-        width: 155px;
-        height: 155px;
+        display: block;
+        width: 300px;
+        height: 300px;
+        max-width: 100%;
         object-fit: contain;
-        right: 10px;
-        bottom: 5px;
-        opacity: 0.65;
-        z-index: 2;
+        opacity: 0.85;
         pointer-events: none;
     }
 
@@ -599,16 +594,9 @@
             font-size: 8px;
         }
 
-        .headteacher-comment-box .comment-content {
-            padding-right: 15px;
-            padding-bottom: 165px;
-        }
-
         .report-card-stamp {
-            width: 145px;
-            height: 145px;
-            right: 50%;
-            transform: translateX(50%);
+            width: 240px;
+            height: 240px;
         }
     }
 
@@ -685,12 +673,17 @@
             page-break-inside: avoid;
         }
 
+        .report-card-stamp-container {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
         .report-card-stamp {
-            width: 155px !important;
-            height: 155px !important;
-            opacity: 0.65 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
+            width: 300px !important;
+            height: 300px !important;
+            max-width: 100% !important;
+            opacity: 0.85 !important;
+            object-fit: contain !important;
         }
 
         h1, h2, h3 {
@@ -699,7 +692,7 @@
         }
 
         img {
-            max-width: 100% !important;
+            max-width: 100%;
             print-color-adjust: exact !important;
         }
     }

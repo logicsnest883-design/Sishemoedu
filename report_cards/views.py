@@ -268,6 +268,123 @@ def headteacher_report_card(request, student_id, term, year):
 
 
 @login_required
+def download_report_card(request, student_id, term, year):
+
+    profile = request.user.userprofile
+
+    # ---------------------------------
+    # PARENT ACCESS
+    # ---------------------------------
+    if profile.role == "parent":
+
+        parent = profile.parent_profile
+
+        student = get_object_or_404(
+            Student.objects.select_related(
+                "profile",
+                "profile__user"
+            ),
+            id=student_id,
+            parent=parent
+        )
+
+        if student.school_balance > 920:
+            from parents.models import ParentAccess
+
+            access = ParentAccess.objects.filter(
+                parent=parent,
+                results_access=True
+            ).exists()
+
+            if not access:
+                return redirect("parent_dashboard")
+
+        report = get_object_or_404(
+            ReportCard,
+            student=student,
+            term=term,
+            year=year,
+            status="published"
+        )
+
+    # ---------------------------------
+    # TEACHER ACCESS
+    # ---------------------------------
+    elif profile.role == "teacher":
+
+        student = get_object_or_404(
+            Student.objects.select_related(
+                "profile",
+                "profile__user"
+            ),
+            id=student_id,
+            grade__teacher=profile
+        )
+
+        report, created = ReportCard.objects.get_or_create(
+            student=student,
+            term=term,
+            year=year
+        )
+
+    # ---------------------------------
+    # HEADTEACHER / ADMIN ACCESS
+    # ---------------------------------
+    elif is_school_admin(request.user):
+
+        student = get_object_or_404(
+            Student.objects.select_related(
+                "profile",
+                "profile__user"
+            ),
+            id=student_id
+        )
+
+        report = get_object_or_404(
+            ReportCard,
+            student=student,
+            term=term,
+            year=year
+        )
+
+    else:
+        raise PermissionDenied
+
+    # ---------------------------------
+    # SHARED REPORT INFORMATION
+    # ---------------------------------
+    comments, created = ReportComment.objects.get_or_create(
+        report=report
+    )
+
+    headteacher_signature = HeadteacherSignature.objects.first()
+    report_card_stamp = ReportCardStamp.objects.first()
+
+    context = {
+        "report": report,
+        "student": student,
+        "child": student,
+        "student_full_name": student.profile.user.get_full_name(),
+        "comments": comments,
+        "headteacher_signature": headteacher_signature,
+        "report_card_stamp": report_card_stamp,
+        **get_report_data(report),
+    }
+
+    return render(
+        request,
+        "report_cards/report_card_pdf.html",
+        context
+    )
+
+
+
+
+
+
+
+
+@login_required
 @require_POST
 def save_teacher_comment(request, report_id):
     profile = request.user.userprofile

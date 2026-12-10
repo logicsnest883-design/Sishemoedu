@@ -4,6 +4,7 @@ from .models import (
     ReportComment,
     ReportCommentSuggestion,
     HeadteacherSignature,
+    ReportCardStamp,
 )
 
 
@@ -44,3 +45,18 @@ class HeadteacherSignatureAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+
+
+@admin.register(ReportCardStamp)
+class ReportCardStampAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "updated_at")
+    readonly_fields = ("updated_at",)
+
+    def has_add_permission(self, request):
+        return not ReportCardStamp.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+

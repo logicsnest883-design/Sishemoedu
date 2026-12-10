@@ -1,4 +1,3 @@
-
 {% load static %}
 
 {% block title %}Academic Report Card{% endblock %}
@@ -312,10 +311,13 @@
                         </div>
                     </div>
 
-                    <div class="comment-box">
+                    <!-- HEADTEACHER COMMENT WITH LARGE TRANSPARENT STAMP -->
+                    <div class="comment-box headteacher-comment-box">
+
                         <div class="comment-heading">
                             Headteacher's Comment
                         </div>
+
                         <div class="comment-content">
                             {% if comments.headteacher_comment %}
                                 {{ comments.headteacher_comment }}
@@ -323,6 +325,13 @@
                                 <span class="text-slate-400 italic">No headteacher comment yet.</span>
                             {% endif %}
                         </div>
+
+                        {% if report_card_stamp and report_card_stamp.stamp %}
+                            <img src="{{ report_card_stamp.stamp.url }}"
+                                 alt="Official School Stamp"
+                                 class="report-card-stamp">
+                        {% endif %}
+
                     </div>
 
                     <div class="comment-box">
@@ -349,7 +358,7 @@
                     <span>Name and Signature</span>
                 </div>
 
-                <div class="signature">
+                <div class="signature headteacher-signature">
 
                     {% if headteacher_signature and headteacher_signature.signature %}
                         <img src="{{ headteacher_signature.signature.url }}"
@@ -496,6 +505,32 @@
         overflow-wrap: anywhere;
     }
 
+    /* HEADTEACHER COMMENT STAMP */
+    .headteacher-comment-box {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .headteacher-comment-box .comment-content {
+        position: relative;
+        z-index: 1;
+        min-height: 165px;
+        padding-right: 170px;
+    }
+
+    .report-card-stamp {
+        position: absolute;
+        width: 155px;
+        height: 155px;
+        object-fit: contain;
+        right: 10px;
+        bottom: 5px;
+        opacity: 0.65;
+        z-index: 2;
+        pointer-events: none;
+    }
+
     .signature {
         border-top: 2px solid #94a3b8;
         padding-top: 10px;
@@ -517,13 +552,23 @@
     }
 
     /* HEADTEACHER DIGITAL SIGNATURE */
+    .headteacher-signature {
+        position: relative;
+        padding-top: 38px;
+    }
+
     .headteacher-signature-image {
-        display: block;
-        width: 100%;
-        max-width: 145px;
+        position: absolute;
+        width: 145px;
         height: 55px;
+        max-width: 100%;
         object-fit: contain;
-        margin: 0 auto 5px;
+        left: 50%;
+        top: -34px;
+        transform: translateX(-50%);
+        margin: 0;
+        z-index: 2;
+        pointer-events: none;
     }
 
     .results-table {
@@ -552,6 +597,18 @@
         .summary-label,
         .overall-label {
             font-size: 8px;
+        }
+
+        .headteacher-comment-box .comment-content {
+            padding-right: 15px;
+            padding-bottom: 165px;
+        }
+
+        .report-card-stamp {
+            width: 145px;
+            height: 145px;
+            right: 50%;
+            transform: translateX(50%);
         }
     }
 
@@ -626,6 +683,14 @@
         .comment-box {
             break-inside: avoid;
             page-break-inside: avoid;
+        }
+
+        .report-card-stamp {
+            width: 155px !important;
+            height: 155px !important;
+            opacity: 0.65 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
 
         h1, h2, h3 {

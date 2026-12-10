@@ -9,8 +9,9 @@ from django.core.exceptions import PermissionDenied
 
 from students.models import Student, Grade
 from teachers.models import Test, StudentScore
-from .models import ReportCard, ReportComment, ReportCommentSuggestion, HeadteacherSignature
+from .models import ReportCard, ReportComment, ReportCommentSuggestion, HeadteacherSignature, ReportCardStamp
 from django.views.decorators.http import require_POST
+
 
 
 TEST_ORDER = [
@@ -158,6 +159,7 @@ def parent_report_card(request, student_id, term, year):
     headteacher_signature = HeadteacherSignature.objects.first()
 
     comments, created = ReportComment.objects.get_or_create(report=report)
+    report_card_stamp = ReportCardStamp.objects.first()
 
     context = {
         "report": report,
@@ -166,6 +168,7 @@ def parent_report_card(request, student_id, term, year):
         "student_full_name": child.profile.user.get_full_name(),
         "comments": comments,
         "headteacher_signature": headteacher_signature,
+        "report_card_stamp": report_card_stamp,
         **get_report_data(report),
     }
 
@@ -202,6 +205,7 @@ def teacher_report_card(request, student_id, term, year):
         is_active=True
     )
     headteacher_signature = HeadteacherSignature.objects.first()
+    report_card_stamp = ReportCardStamp.objects.first()
 
     context = {
         "report": report,
@@ -210,6 +214,7 @@ def teacher_report_card(request, student_id, term, year):
         "comments": comments,
         "suggestions": suggestions,
         "headteacher_signature": headteacher_signature,
+        "report_card_stamp": report_card_stamp,
         **get_report_data(report),
     }
 
@@ -242,6 +247,7 @@ def headteacher_report_card(request, student_id, term, year):
         is_active=True
     )
     headteacher_signature = HeadteacherSignature.objects.first()
+    report_card_stamp = ReportCardStamp.objects.first()
 
     context = {
         "student": student,
@@ -250,6 +256,7 @@ def headteacher_report_card(request, student_id, term, year):
         "comments": comments,
         "suggestions": suggestions,
         "headteacher_signature": headteacher_signature,
+        "report_card_stamp": report_card_stamp,
         **get_report_data(report),
     }
 

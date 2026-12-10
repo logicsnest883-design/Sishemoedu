@@ -156,3 +156,14 @@ class HeadteacherSignature(models.Model):
 
     def __str__(self):
         return "Headteacher Digital Signature"
+
+
+
+class ReportCardStamp(models.Model):
+    stamp = models.ImageField(
+        upload_to="report_cards/stamps/"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "Report Card Stamp"

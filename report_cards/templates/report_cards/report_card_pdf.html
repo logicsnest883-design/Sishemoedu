@@ -1,4 +1,4 @@
-
+```html
 {% load static %}
 
 <!DOCTYPE html>
@@ -375,36 +375,36 @@
             overflow-wrap: anywhere;
         }
 
-        .headteacher-comment-box {
-            position: relative;
-            overflow: hidden;
-            isolation: isolate;
-        }
+        /* STAMP BELOW ALL COMMENTS */
 
-        .headteacher-comment-box .comment-content {
-            position: relative;
-            z-index: 1;
-            min-height: 115px;
-            padding-right: 145px;
+        .report-card-stamp-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 12px 0 5px;
+            text-align: center;
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
 
         .report-card-stamp {
-            position: absolute;
-            width: 125px;
-            height: 125px;
+            display: block;
+            position: static !important;
+            width: 300px !important;
+            height: 300px !important;
+            max-width: 100%;
             object-fit: contain;
-            right: 8px;
-            bottom: 3px;
-            opacity: .65;
-            z-index: 2;
+            opacity: 0.85;
             pointer-events: none;
+            transform: none !important;
         }
 
         .signatures {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 25px;
-            margin-top: 45px;
+            margin-top: 35px;
         }
 
         .signature {
@@ -509,8 +509,22 @@
                 print-color-adjust: exact !important;
             }
 
+            .report-card-stamp-container {
+                display: flex !important;
+                justify-content: center !important;
+                margin: 12px 0 5px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
             .report-card-stamp {
-                opacity: .65 !important;
+                position: static !important;
+                display: block !important;
+                width: 300px !important;
+                height: 300px !important;
+                max-width: 100% !important;
+                opacity: 0.85 !important;
+                transform: none !important;
             }
 
             img {
@@ -534,8 +548,6 @@
 
         <section class="assessment-page">
 
-            <!-- SCHOOL HEADER -->
-
             <div class="school-header">
 
                 <img src="{% static 'images/logo.jpg' %}"
@@ -557,8 +569,6 @@
                 </div>
 
             </div>
-
-            <!-- STUDENT INFORMATION -->
 
             <div class="student-information">
 
@@ -599,8 +609,6 @@
             </div>
 
         {% endif %}
-
-        <!-- ASSESSMENT -->
 
         <div class="assessment-section">
 
@@ -824,7 +832,7 @@
 
         </div>
 
-        <div class="comment-box headteacher-comment-box">
+        <div class="comment-box">
 
             <div class="comment-heading">
                 Headteacher's Comment
@@ -837,12 +845,6 @@
                     No headteacher comment yet.
                 {% endif %}
             </div>
-
-            {% if report_card_stamp and report_card_stamp.stamp %}
-                <img src="{{ report_card_stamp.stamp.url }}"
-                     alt="Official School Stamp"
-                     class="report-card-stamp">
-            {% endif %}
 
         </div>
 
@@ -861,6 +863,16 @@
             </div>
 
         </div>
+
+        <!-- OFFICIAL SCHOOL STAMP: BELOW ALL THREE COMMENTS -->
+
+        {% if report_card_stamp and report_card_stamp.stamp %}
+            <div class="report-card-stamp-container">
+                <img src="{{ report_card_stamp.stamp.url }}"
+                     alt="Official School Stamp"
+                     class="report-card-stamp">
+            </div>
+        {% endif %}
 
         <!-- SIGNATURES -->
 
@@ -894,3 +906,4 @@
 
 </body>
 </html>
+```

@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Class Report Cards{% endblock %}
@@ -53,36 +52,65 @@
                 Learners — {{ term }}, {{ year }}
             </h2>
             <p class="text-sm text-gray-500">
-                {{ students|length }} learner(s)
+                {{ learner_rows|length }} learner(s)
             </p>
         </div>
 
-        {% for student in students %}
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b last:border-b-0">
+        {% for row in learner_rows %}
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border-b last:border-b-0">
 
                 <div class="flex items-center gap-3">
-                    {% if student.photo %}
-                        <img src="{{ student.photo.url }}"
+                    {% if row.student.photo %}
+                        <img src="{{ row.student.photo.url }}"
                              class="w-12 h-12 rounded-full object-cover"
-                             alt="{{ student.first_name }}">
+                             alt="{{ row.student.profile.user.get_full_name }}">
                     {% else %}
                         <div class="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold">
-                            {{ student.profile.user.get_full_name }}
+                            {{ row.student.profile.user.first_name|first }}
                         </div>
                     {% endif %}
 
                     <div>
                         <p class="font-semibold text-gray-800">
-                            {{ student_full_name }}
+                            {{ row.student.profile.user.get_full_name }}
                         </p>
                         <p class="text-sm text-gray-500">{{ grade.name }}</p>
+
+                        {% if row.report %}
+                            {% if row.report.status == "draft" %}
+                                <span class="inline-block mt-1 text-xs font-bold bg-gray-100 text-gray-700 px-3 py-1 rounded-full">Draft</span>
+                            {% elif row.report.status == "submitted" %}
+                                <span class="inline-block mt-1 text-xs font-bold bg-blue-100 text-blue-700 px-3 py-1 rounded-full">Submitted</span>
+                            {% elif row.report.status == "returned" %}
+                                <span class="inline-block mt-1 text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full">Declined / Returned</span>
+                            {% elif row.report.status == "published" %}
+                                <span class="inline-block mt-1 text-xs font-bold bg-green-100 text-green-700 px-3 py-1 rounded-full">Published</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="inline-block mt-1 text-xs font-bold bg-gray-100 text-gray-600 px-3 py-1 rounded-full">Not Started</span>
+                        {% endif %}
                     </div>
                 </div>
 
-                <a href="{% url 'report_cards:teacher_report_card' student.id term year %}"
-                   class="bg-teal-600 hover:bg-teal-700 text-white text-center px-5 py-2 rounded-lg font-medium">
-                    Open Report Card
-                </a>
+                <div class="flex flex-col sm:items-end gap-2">
+
+                    {% if row.report and row.report.status == "returned" and row.comments.headteacher_return_reason %}
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-800 max-w-md">
+                            <strong>Headteacher's reason:</strong>
+                            {{ row.comments.headteacher_return_reason }}
+                        </div>
+                    {% endif %}
+
+                    <a href="{% url 'report_cards:teacher_report_card' row.student.id term year %}"
+                       class="bg-teal-600 hover:bg-teal-700 text-white text-center px-5 py-2 rounded-lg font-medium">
+                        {% if row.report and row.report.status == "returned" %}
+                            Correct Report
+                        {% else %}
+                            Open Report Card
+                        {% endif %}
+                    </a>
+
+                </div>
 
             </div>
         {% empty %}

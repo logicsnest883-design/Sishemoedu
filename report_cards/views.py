@@ -614,8 +614,6 @@ def save_parent_comment(request, report_id):
         term=report.term,
         year=report.year
     )
-
-
 @login_required
 def teacher_report_cards_list(request):
     profile = request.user.userprofile
@@ -652,18 +650,46 @@ def teacher_report_cards_list(request):
         "profile__user__last_name"
     )
 
+    reports = ReportCard.objects.filter(
+        student__grade=grade,
+        term=term,
+        year=year
+    ).select_related("student")
+
+    report_lookup = {
+        report.student_id: report
+        for report in reports
+    }
+
+    comments_lookup = {
+        comment.report.student_id: comment
+        for comment in ReportComment.objects.filter(
+            report__student__grade=grade,
+            report__term=term,
+            report__year=year
+        ).select_related("report")
+    }
+
+    learner_rows = []
+
+    for student in students:
+        learner_rows.append({
+            "student": student,
+            "report": report_lookup.get(student.id),
+            "comments": comments_lookup.get(student.id),
+        })
+
     return render(
         request,
         "report_cards/teacher_report_cards_list.html",
         {
             "grade": grade,
-            "students": students,
+            "learner_rows": learner_rows,
             "term": term,
             "year": year,
             "terms": terms,
         }
     )
-
 
 @login_required
 @user_passes_test(is_school_admin)

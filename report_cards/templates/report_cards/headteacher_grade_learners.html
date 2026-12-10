@@ -108,7 +108,7 @@
                                      class="w-14 h-14 rounded-full object-cover border">
                             {% else %}
                                 <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-bold">
-                                    {{ student.profile.user.get_full_name }}
+                                    {{{ row.student.profile.user.first_name|first }}
                                 </div>
                             {% endif %}
 

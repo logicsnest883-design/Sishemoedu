@@ -20,6 +20,71 @@
 
     {% include "report_cards/report_card.html" %}
 
+<!-- REPORT STATUS -->
+<div class="bg-white rounded-2xl shadow border border-gray-200 p-5 mt-6 mb-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+
+        <div>
+            <h2 class="text-lg font-extrabold text-gray-800">
+                Report Card Status
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Current review status of this learner's report.
+            </p>
+        </div>
+
+        {% if report.status == "draft" %}
+            <span class="bg-gray-100 text-gray-700 px-4 py-2 rounded-full font-bold text-sm">
+                Draft
+            </span>
+
+        {% elif report.status == "submitted" %}
+            <span class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-bold text-sm">
+                Submitted for Review
+            </span>
+
+        {% elif report.status == "returned" %}
+            <span class="bg-red-100 text-red-800 px-4 py-2 rounded-full font-bold text-sm">
+                Declined / Returned
+            </span>
+
+        {% elif report.status == "published" %}
+            <span class="bg-green-100 text-green-800 px-4 py-2 rounded-full font-bold text-sm">
+                Published
+            </span>
+        {% endif %}
+
+    </div>
+
+    {% if report.status == "returned" and comments.headteacher_return_reason %}
+        <div class="mt-5 bg-red-50 border-l-4 border-red-500 rounded-lg p-5">
+            <h3 class="font-extrabold text-red-800">
+                Headteacher's Feedback — Corrections Required
+            </h3>
+
+            <p class="text-red-700 text-sm mt-2 mb-2">
+                Please address the following concerns before resubmitting this report.
+            </p>
+
+            <div class="text-gray-800 leading-7 whitespace-pre-line">
+                {{ comments.headteacher_return_reason }}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if report.status == "submitted" %}
+        <p class="text-blue-700 text-sm mt-4">
+            Your report is awaiting headteacher review. Editing is currently disabled.
+        </p>
+    {% elif report.status == "published" %}
+        <p class="text-green-700 text-sm mt-4">
+            This report has been approved and published.
+        </p>
+    {% endif %}
+
+</div>
+
     <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 mt-8">
 
         <div class="mb-6">

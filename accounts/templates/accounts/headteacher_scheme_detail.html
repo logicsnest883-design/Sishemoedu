@@ -6,14 +6,10 @@
 {% block content %}
 
 <style>
-    * {
-        box-sizing: border-box;
-    }
-
     .review-page {
         background: #f3f4f6;
         min-height: 100vh;
-        padding: 20px 12px 40px;
+        padding: 15px 10px 40px;
         width: 100%;
         overflow-x: hidden;
     }
@@ -24,65 +20,65 @@
         margin: 0 auto;
     }
 
-    /* DOCUMENT */
-    .scheme-document {
+    /* DOCUMENT PREVIEW AREA */
+    #previewArea {
         width: 100%;
-        max-width: 100%;
-        background: #ffffff;
-        padding: clamp(12px, 2.5vw, 30px);
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        color: #111827;
-        font-family: Arial, sans-serif;
         overflow: hidden;
+        background: #dfe3e8;
+        padding: 12px 0;
+        border-radius: 6px;
+        margin-top: 20px;
+    }
+
+    #previewScaler {
+        transform-origin: top left;
+        margin-left: 0;
+    }
+
+    /* FIXED DOCUMENT - SAME AS TEACHER PREVIEW */
+    #schemeDocument {
+        width: 1120px;
+        min-height: 790px;
+        background: white;
+        color: #111;
+        padding: 35px 25px;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
     }
 
     .document-heading {
         text-align: center;
-        margin-bottom: 22px;
+        margin-bottom: 18px;
+        line-height: 1.4;
     }
 
-    .document-heading h2 {
-        font-size: clamp(12px, 1.5vw, 17px);
-        font-weight: 700;
-        margin-bottom: 5px;
-    }
-
-    .document-heading h3 {
-        font-size: clamp(15px, 2vw, 20px);
-        font-weight: 700;
-        margin-bottom: 7px;
-    }
-
-    .document-heading h4 {
-        font-size: clamp(13px, 1.7vw, 17px);
-        font-weight: 700;
+    .document-heading .ministry {
+        font-size: 13px;
+        font-weight: bold;
         text-decoration: underline;
     }
 
-    /* DETAILS */
+    .document-heading .document-title {
+        font-size: 15px;
+        font-weight: bold;
+        text-decoration: underline;
+        margin-top: 5px;
+    }
+
     .document-details {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: 1fr 1.5fr 1fr 1fr;
         gap: 12px;
-        margin: 20px 0;
-        font-size: 13px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 12px;
     }
 
     .document-details div {
-        min-width: 0;
-        overflow-wrap: anywhere;
+        border-bottom: 1px solid #222;
+        padding: 5px 2px;
     }
 
-    .document-details strong {
-        display: block;
-        margin-bottom: 5px;
-        text-transform: uppercase;
-        font-size: 10px;
-        color: #6b7280;
-    }
-
-    /* DESKTOP TABLE */
     .scheme-table {
         width: 100%;
         border-collapse: collapse;
@@ -92,293 +88,137 @@
 
     .scheme-table th,
     .scheme-table td {
-        border: 1px solid #9ca3af;
-        padding: 7px 5px;
+        border: 1px solid #222;
+        padding: 6px 5px;
         vertical-align: top;
-        white-space: pre-wrap;
         overflow-wrap: anywhere;
-        word-break: normal;
-        line-height: 1.45;
     }
 
     .scheme-table th {
-        background: #e5e7eb;
         text-align: center;
-        font-weight: 700;
-        text-transform: uppercase;
+        font-weight: bold;
         font-size: 9px;
+        background: #f1f1f1;
+        text-transform: uppercase;
     }
 
-    .scheme-table td.week-number {
+    .scheme-table td {
+        line-height: 1.35;
+        min-height: 75px;
+    }
+
+    .scheme-table .week-cell {
         text-align: center;
-        font-weight: 700;
+        font-weight: bold;
+        width: 4%;
     }
 
-    .scheme-table th:nth-child(1),
-    .scheme-table td:nth-child(1) { width: 4%; }
+    .scheme-table .topic-cell { width: 13%; }
+    .scheme-table .outcomes-cell { width: 13%; }
+    .scheme-table .knowledge-cell { width: 13%; }
+    .scheme-table .skills-cell { width: 13%; }
+    .scheme-table .values-cell { width: 10%; }
+    .scheme-table .methods-cell { width: 13%; }
+    .scheme-table .aids-cell { width: 11%; }
+    .scheme-table .references-cell { width: 10%; }
 
-    .scheme-table th:nth-child(2),
-    .scheme-table td:nth-child(2) { width: 13%; }
-
-    .scheme-table th:nth-child(3),
-    .scheme-table td:nth-child(3) { width: 14%; }
-
-    .scheme-table th:nth-child(4),
-    .scheme-table td:nth-child(4) { width: 11%; }
-
-    .scheme-table th:nth-child(5),
-    .scheme-table td:nth-child(5) { width: 10%; }
-
-    .scheme-table th:nth-child(6),
-    .scheme-table td:nth-child(6) { width: 8%; }
-
-    .scheme-table th:nth-child(7),
-    .scheme-table td:nth-child(7) { width: 13%; }
-
-    .scheme-table th:nth-child(8),
-    .scheme-table td:nth-child(8) { width: 13%; }
-
-    .scheme-table th:nth-child(9),
-    .scheme-table td:nth-child(9) { width: 14%; }
+    .preview-content {
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 75px;
+    }
 
     /* REVIEW PANEL */
     .review-panel {
         width: 100%;
-        max-width: 1000px;
-        margin: 30px auto 0;
+        max-width: 1120px;
+        margin: 25px auto 0;
     }
 
     .review-panel textarea {
         width: 100%;
         max-width: 100%;
         display: block;
-        resize: vertical;
+        box-sizing: border-box;
     }
 
-    /* TABLET */
-    @media (max-width: 900px) {
-        .document-details {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .scheme-table {
-            font-size: 9px;
-        }
-
-        .scheme-table th {
-            font-size: 8px;
-        }
-
-        .scheme-table th,
-        .scheme-table td {
-            padding: 5px 3px;
-        }
+    /* MOBILE ACTION BUTTONS */
+    .document-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 15px;
     }
 
-    /* MOBILE */
-    @media (max-width: 767px) {
-        .review-page {
-            padding: 12px 8px 30px;
-        }
-
-        .scheme-document {
-            padding: 14px 10px;
-            border-radius: 8px;
-        }
-
-        .document-heading {
-            margin-bottom: 18px;
-        }
-
-        .document-details {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            font-size: 12px;
-        }
-
-        /* Convert table rows into mobile cards */
-        .scheme-table,
-        .scheme-table tbody,
-        .scheme-table tr,
-        .scheme-table td {
-            display: block;
-            width: 100%;
-        }
-
-        .scheme-table {
-            font-size: 12px;
-        }
-
-        .scheme-table thead {
-            display: none;
-        }
-
-        .scheme-table tr {
-            border: 1px solid #d1d5db;
-            border-radius: 9px;
-            overflow: hidden;
-            margin-bottom: 16px;
-            background: #fff;
-        }
-
-        .scheme-table td {
-            display: block;
-            width: 100% !important;
-            border: none;
-            border-bottom: 1px solid #e5e7eb;
-            padding: 10px 12px;
-            font-size: 12px;
-            line-height: 1.6;
-            text-align: left !important;
-        }
-
-        .scheme-table td:last-child {
-            border-bottom: none;
-        }
-
-        .scheme-table td::before {
-            display: block;
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: #4b5563;
-            margin-bottom: 4px;
-            letter-spacing: .3px;
-        }
-
-        .scheme-table td:nth-child(1)::before {
-            content: "Week";
-        }
-
-        .scheme-table td:nth-child(2)::before {
-            content: "Topic / Subtopic";
-        }
-
-        .scheme-table td:nth-child(3)::before {
-            content: "Learning Outcomes";
-        }
-
-        .scheme-table td:nth-child(4)::before {
-            content: "Knowledge";
-        }
-
-        .scheme-table td:nth-child(5)::before {
-            content: "Skills";
-        }
-
-        .scheme-table td:nth-child(6)::before {
-            content: "Values";
-        }
-
-        .scheme-table td:nth-child(7)::before {
-            content: "Teaching Methods";
-        }
-
-        .scheme-table td:nth-child(8)::before {
-            content: "Teaching / Learning Aids";
-        }
-
-        .scheme-table td:nth-child(9)::before {
-            content: "References";
-        }
-
-        .scheme-table td.week-number {
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 14px;
-        }
-
-        .scheme-table td[colspan="9"] {
-            text-align: center !important;
-        }
-
-        .scheme-table td[colspan="9"]::before {
-            display: none;
-        }
-
-        .review-panel {
-            margin-top: 22px;
-        }
-    }
-
-    /* SMALL PHONES */
-    @media (max-width: 380px) {
-        .document-details {
-            grid-template-columns: 1fr 1fr;
-            gap: 9px;
-        }
-
-        .scheme-document {
-            padding: 11px 8px;
-        }
-
-        .scheme-table td {
-            padding: 9px;
-            font-size: 11px;
-        }
+    .document-actions button {
+        max-width: 100%;
     }
 
     /* PRINT */
     @media print {
         @page {
             size: A4 landscape;
-            margin: 7mm;
+            margin: 8mm;
         }
 
         body {
             background: white !important;
         }
 
-        .review-page {
+        body * {
+            visibility: hidden !important;
+        }
+
+        #previewArea,
+        #previewArea * {
+            visibility: visible !important;
+        }
+
+        #previewArea {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100% !important;
+            overflow: visible !important;
             background: white !important;
             padding: 0 !important;
-            overflow: visible !important;
+            margin: 0 !important;
         }
 
-        .no-print {
-            display: none !important;
+        #previewScaler {
+            transform: none !important;
+            margin: 0 !important;
+            width: 100% !important;
         }
 
-        .scheme-document {
-            width: 100%;
-            max-width: none;
-            padding: 0;
-            border: none;
-            border-radius: 0;
-            overflow: visible;
+        #schemeDocument {
+            width: 100% !important;
+            min-height: 0 !important;
+            padding: 0 !important;
         }
 
-        .document-details {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+        .scheme-table {
+            font-size: 8px !important;
         }
 
-        .scheme-table,
-        .scheme-table tbody {
-            display: table;
-            width: 100%;
-            table-layout: fixed;
-            font-size: 8px;
+        .scheme-table th {
+            font-size: 8px !important;
         }
 
-        .scheme-table thead {
-            display: table-header-group;
+        .scheme-table td {
+            padding: 4px !important;
         }
 
         .scheme-table tr {
-            display: table-row;
             break-inside: avoid;
+            page-break-inside: avoid;
         }
 
-        .scheme-table th,
-        .scheme-table td {
-            display: table-cell;
-            border: 1px solid #333;
-            padding: 4px 3px;
-            font-size: 8px;
-        }
-
-        .scheme-table td::before {
-            display: none !important;
+        .document-heading,
+        .document-details {
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
     }
 </style>
@@ -389,7 +229,7 @@
     <div class="review-wrapper">
 
         <!-- NAVIGATION -->
-        <div class="no-print mb-5">
+        <div class="mb-4">
 
             <a href="{% url 'headteacher_grade_schemes' grade.id %}"
                class="text-sm text-blue-600 font-semibold hover:underline">
@@ -401,129 +241,170 @@
         </div>
 
 
-        <!-- SCHEME DOCUMENT -->
-        <div class="scheme-document">
+        <!-- PAGE HEADING -->
+        <div class="mb-5">
 
-            <div class="document-heading">
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900">
+                Scheme of Work Review
+            </h1>
 
-                <h2>MINISTRY OF EDUCATION</h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Review the teacher's submitted scheme below.
+            </p>
 
-                <h3>SISHEMO EDUCATION TRUST</h3>
+        </div>
 
-                <h4>SCHEMES OF WORK</h4>
+
+        <!-- DOCUMENT PREVIEW -->
+        <div id="previewArea">
+
+            <div id="previewScaler">
+
+                <div id="schemeDocument">
+
+                    <!-- DOCUMENT HEADING -->
+                    <div class="document-heading">
+
+                        <div class="ministry">
+                            MINISTRY OF EDUCATION
+                        </div>
+
+                        <div class="ministry">
+                            SISHEMO EDUCATION TRUST
+                        </div>
+
+                        <div class="document-title">
+                            SCHEMES OF WORK
+                        </div>
+
+                    </div>
+
+
+                    <!-- DOCUMENT INFORMATION -->
+                    <div class="document-details">
+
+                        <div>
+                            GRADE: {{ grade.name }}
+                        </div>
+
+                        <div>
+                            SUBJECT: {{ subject }}
+                        </div>
+
+                        <div>
+                            TERM: {{ term }}
+                        </div>
+
+                        <div>
+                            YEAR: {{ year }}
+                        </div>
+
+                    </div>
+
+
+                    <!-- NINE-COLUMN SCHEME TABLE -->
+                    <table class="scheme-table">
+
+                        <thead>
+                            <tr>
+                                <th class="week-cell">WK</th>
+                                <th class="topic-cell">TOPIC / SUB-TOPIC</th>
+                                <th class="outcomes-cell">LEARNING OUTCOMES</th>
+                                <th class="knowledge-cell">KNOWLEDGE</th>
+                                <th class="skills-cell">SKILLS</th>
+                                <th class="values-cell">VALUES</th>
+                                <th class="methods-cell">TEACHING METHODS</th>
+                                <th class="aids-cell">T/L AIDS</th>
+                                <th class="references-cell">REFERENCES</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for scheme in schemes %}
+
+                            <tr>
+
+                                <td class="week-cell">
+                                    {{ scheme.week }}
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.topic_subtopic|default:'' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.learning_outcomes|default:'' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.knowledge|default:'' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.skills|default:'' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.values|default:'' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.teaching_methods|default:'' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.teaching_learning_aids|default:'' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="preview-content">
+                                        {{ scheme.references|default:'' }}
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="9" style="text-align:center;padding:25px;">
+                                    No scheme information available.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
 
             </div>
-
-
-            <!-- ACADEMIC DETAILS -->
-            <div class="document-details">
-
-                <div>
-                    <strong>Grade</strong>
-                    {{ grade.name }}
-                </div>
-
-                <div>
-                    <strong>Subject</strong>
-                    {{ subject }}
-                </div>
-
-                <div>
-                    <strong>Academic Term</strong>
-                    {{ term }}
-                </div>
-
-                <div>
-                    <strong>Year</strong>
-                    {{ year }}
-                </div>
-
-            </div>
-
-
-            <!-- SCHEME CONTENT -->
-            <table class="scheme-table">
-
-                <thead>
-                    <tr>
-                        <th>WK</th>
-                        <th>Topic / Sub-topic</th>
-                        <th>Learning Outcomes</th>
-                        <th>Knowledge</th>
-                        <th>Skills</th>
-                        <th>Values</th>
-                        <th>Teaching Methods</th>
-                        <th>T/L Aids</th>
-                        <th>References</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for scheme in schemes %}
-
-                    <tr>
-
-                        <td class="week-number">
-                            {{ scheme.week }}
-                        </td>
-
-                        <td>
-                            {{ scheme.topic_subtopic|default:"Not provided" }}
-                        </td>
-
-                        <td>
-                            {{ scheme.learning_outcomes|default:"Not provided" }}
-                        </td>
-
-                        <td>
-                            {{ scheme.knowledge|default:"Not provided" }}
-                        </td>
-
-                        <td>
-                            {{ scheme.skills|default:"Not provided" }}
-                        </td>
-
-                        <td>
-                            {{ scheme.values|default:"Not provided" }}
-                        </td>
-
-                        <td>
-                            {{ scheme.teaching_methods|default:"Not provided" }}
-                        </td>
-
-                        <td>
-                            {{ scheme.teaching_learning_aids|default:"Not provided" }}
-                        </td>
-
-                        <td>
-                            {{ scheme.references|default:"Not provided" }}
-                        </td>
-
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="9" style="text-align:center;padding:25px;">
-                            No scheme information available.
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
 
         </div>
 
 
         <!-- DOCUMENT ACTIONS -->
-        <div class="no-print flex justify-end mt-5">
+        <div class="document-actions">
 
-            <button onclick="window.print()"
-                    type="button"
+            <button type="button"
+                    onclick="window.print()"
                     class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-3 rounded-lg font-semibold">
 
                 Print Scheme
@@ -534,9 +415,9 @@
 
 
         <!-- HEADTEACHER REVIEW -->
-        <div class="review-panel no-print">
+        <div class="review-panel">
 
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-7">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-7">
 
                 <h2 class="text-xl font-bold text-gray-900">
                     Headteacher's Review
@@ -561,15 +442,12 @@
 
 
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
-
                         Review Comment
-
                     </label>
-
 
                     <textarea name="review_comment"
                               rows="4"
-                              class="w-full border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                              class="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                               placeholder="Write your feedback or corrections here..."></textarea>
 
 
@@ -610,21 +488,87 @@
 
 
 <script>
-function confirmReturn() {
 
-    const comment = document.querySelector(
-        'textarea[name="review_comment"]'
-    ).value.trim();
+    // RESPONSIVE SCALING - SAME METHOD AS TEACHER PREVIEW
 
-    if (!comment) {
-        alert("Please provide a reason before returning the scheme.");
-        return false;
+    function scaleDocument() {
+
+        const area = document.getElementById('previewArea');
+
+        const scaler = document.getElementById('previewScaler');
+
+        const documentPage = document.getElementById('schemeDocument');
+
+        if (!area || !scaler || !documentPage) return;
+
+        const availableWidth = area.clientWidth;
+
+        const documentWidth = 1120;
+
+        const scale = Math.min(
+            availableWidth / documentWidth,
+            1
+        );
+
+        scaler.style.width = documentWidth + 'px';
+
+        scaler.style.transform = 'scale(' + scale + ')';
+
+        area.style.height =
+            (documentPage.offsetHeight * scale + 24) + 'px';
+
     }
 
-    return confirm(
-        "Return this scheme to the teacher for corrections?"
-    );
-}
+
+    // RETURN CONFIRMATION
+
+    function confirmReturn() {
+
+        const comment = document.querySelector(
+            'textarea[name="review_comment"]'
+        ).value.trim();
+
+        if (!comment) {
+
+            alert("Please provide a reason before returning the scheme.");
+
+            return false;
+
+        }
+
+        return confirm(
+            "Return this scheme to the teacher for corrections?"
+        );
+
+    }
+
+
+    // INITIAL SCALING
+
+    window.addEventListener('load', function() {
+
+        requestAnimationFrame(scaleDocument);
+
+    });
+
+
+    // RESCALE WHEN SCREEN SIZE CHANGES
+
+    window.addEventListener('resize', function() {
+
+        requestAnimationFrame(scaleDocument);
+
+    });
+
+
+    // RESCALE AFTER FONT / CONTENT LAYOUT
+
+    window.addEventListener('orientationchange', function() {
+
+        setTimeout(scaleDocument, 150);
+
+    });
+
 </script>
 
 {% endblock %}

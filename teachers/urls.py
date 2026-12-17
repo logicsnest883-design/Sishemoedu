@@ -3,7 +3,6 @@ from . import views
 
 urlpatterns = [
     path("dashboard/", views.teacher_dashboard, name="teacher_dashboard"),
-
     path("attendance/", views.teacher_attendance, name="teacher_attendance"),
 
     path("enter-scores/<int:test_id>/", views.enter_scores_grid, name="enter_scores"),
@@ -16,6 +15,18 @@ urlpatterns = [
     path(
         "generate-mark-schedule/<str:test_type>/",
         views.generate_mark_schedule,
-        name="generate_mark_schedule"
+        name="generate_mark_schedule",
+    ),
+
+    path(
+        "schemes/",
+        views.teacher_schemes,
+        name="teacher_schemes",
+    ),
+
+    path(
+        "schemes/<int:grade_id>/<int:week>/",
+        views.teacher_scheme_week,
+        name="teacher_scheme_week",
     ),
 ]

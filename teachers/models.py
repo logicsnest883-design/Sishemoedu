@@ -174,3 +174,48 @@ class Attendance(models.Model):
 
     def __str__(self):
         return f"{self.student} - {self.term} {self.year} - Week {self.week} - {self.day}"
+
+
+
+
+
+
+
+
+
+
+
+class SchemeOfWork(models.Model):
+    grade = models.ForeignKey(
+        'students.Grade',
+        on_delete=models.CASCADE,
+        related_name='schemes'
+    )
+    subject = models.CharField(max_length=100)
+    term = models.CharField(max_length=30)
+    year = models.PositiveIntegerField()
+    week = models.PositiveIntegerField()
+
+    topic_subtopic = models.TextField()
+    learning_outcomes = models.TextField()
+    knowledge = models.TextField()
+    skills = models.TextField()
+    values = models.TextField()
+    teaching_methods = models.TextField()
+    teaching_learning_aids = models.TextField()
+    references = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['week']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['grade', 'subject', 'term', 'year', 'week'],
+                name='unique_weekly_scheme'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.grade} - {self.subject} - Week {self.week}"

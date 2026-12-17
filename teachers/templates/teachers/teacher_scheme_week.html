@@ -1,0 +1,874 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Week {{ week }} Scheme of Work{% endblock %}
+
+{% block content %}
+
+<style>
+    .scheme-editor {
+        background: #f1f3f5;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 18px;
+    }
+
+    .editor-section {
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 5px;
+        padding: 16px;
+        margin-bottom: 18px;
+    }
+
+    .editor-section textarea {
+        width: 100%;
+        min-height: 125px;
+        resize: vertical;
+        padding: 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #222;
+        outline: none;
+    }
+
+    .editor-section textarea:focus {
+        border-color: #0d9488;
+        box-shadow: 0 0 0 2px rgba(13,148,136,.12);
+    }
+
+    .editor-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .editor-toolbar button {
+        border: 1px solid #d1d5db;
+        background: #f8fafc;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .editor-toolbar button:hover {
+        background: #e2e8f0;
+    }
+
+    /* PREVIEW DOCUMENT */
+
+    #previewArea {
+        width: 100%;
+        overflow: hidden;
+        background: #dfe3e8;
+        padding: 12px 0;
+        border-radius: 5px;
+    }
+
+    #previewScaler {
+        transform-origin: top left;
+        margin-left: 0;
+    }
+
+    #schemeDocument {
+        width: 1120px;
+        min-height: 790px;
+        background: white;
+        color: #111;
+        padding: 35px 25px;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+    }
+
+    .document-heading {
+        text-align: center;
+        margin-bottom: 18px;
+        line-height: 1.4;
+    }
+
+    .document-heading .ministry {
+        font-size: 13px;
+        font-weight: bold;
+        text-decoration: underline;
+    }
+
+    .document-heading .document-title {
+        font-size: 15px;
+        font-weight: bold;
+        text-decoration: underline;
+        margin-top: 5px;
+    }
+
+    .document-details {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr 1fr 1fr;
+        gap: 12px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 12px;
+    }
+
+    .document-details div {
+        border-bottom: 1px solid #222;
+        padding: 5px 2px;
+    }
+
+    .scheme-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 10px;
+    }
+
+    .scheme-table th,
+    .scheme-table td {
+        border: 1px solid #222;
+        padding: 6px 5px;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+
+    .scheme-table th {
+        text-align: center;
+        font-weight: bold;
+        font-size: 9px;
+        background: #f1f1f1;
+        text-transform: uppercase;
+    }
+
+    .scheme-table td {
+        min-height: 180px;
+        line-height: 1.35;
+    }
+
+    .scheme-table .week-cell {
+        text-align: center;
+        font-weight: bold;
+        width: 4%;
+    }
+
+    .scheme-table .topic-cell {
+        width: 13%;
+    }
+
+    .scheme-table .outcomes-cell {
+        width: 13%;
+    }
+
+    .scheme-table .knowledge-cell {
+        width: 13%;
+    }
+
+    .scheme-table .skills-cell {
+        width: 13%;
+    }
+
+    .scheme-table .values-cell {
+        width: 10%;
+    }
+
+    .scheme-table .methods-cell {
+        width: 13%;
+    }
+
+    .scheme-table .aids-cell {
+        width: 11%;
+    }
+
+    .scheme-table .references-cell {
+        width: 10%;
+    }
+
+    .preview-content {
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 100px;
+    }
+
+    .preview-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 8mm;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #previewArea,
+        #previewArea * {
+            visibility: visible !important;
+        }
+
+        #previewArea {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100% !important;
+            overflow: visible !important;
+            background: white !important;
+            padding: 0 !important;
+        }
+
+        #previewScaler {
+            transform: none !important;
+            margin: 0 !important;
+        }
+
+        #schemeDocument {
+            width: 100% !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+        }
+
+        .scheme-table {
+            font-size: 8px !important;
+        }
+
+        .scheme-table th {
+            font-size: 8px !important;
+        }
+
+        .scheme-table td {
+            padding: 4px !important;
+        }
+    }
+</style>
+
+<div class="max-w-7xl mx-auto px-3 sm:px-5 py-6">
+
+    <!-- TOP NAVIGATION -->
+
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+
+        <a href="{% url 'teacher_schemes' %}?grade={{ grade.id }}&subject={{ subject|urlencode }}&term={{ term|urlencode }}&year={{ year }}"
+           class="text-teal-700 font-bold hover:underline">
+            ← Back to All Weeks
+        </a>
+
+        <span class="bg-teal-100 text-teal-800 px-4 py-2 rounded-lg font-bold">
+            WEEK {{ week }}
+        </span>
+
+    </div>
+
+    <!-- PAGE HEADING -->
+
+    <div class="text-center mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-teal-800">
+            SCHEMES OF WORK
+        </h1>
+
+        <p class="text-gray-500 mt-2">
+            Prepare your weekly teaching scheme.
+        </p>
+    </div>
+
+    <!-- VIEW SWITCH -->
+
+    <div class="preview-buttons">
+
+        <button type="button"
+                id="editButton"
+                onclick="showEditor()"
+                class="bg-teal-700 text-white px-5 py-3 rounded-lg font-bold">
+            Edit Scheme
+        </button>
+
+        <button type="button"
+                id="previewButton"
+                onclick="showPreview()"
+                class="bg-gray-700 text-white px-5 py-3 rounded-lg font-bold">
+            Preview Scheme
+        </button>
+
+    </div>
+
+    <!-- EDITOR -->
+
+    <div id="editorArea">
+
+        <div class="scheme-editor">
+
+            <div class="bg-white rounded-lg p-4 mb-5 border">
+
+                <h2 class="font-bold text-lg text-gray-800 mb-4">
+                    Document Information
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                    <div>
+                        <label class="font-bold text-sm block mb-2">
+                            Grade
+                        </label>
+                        <input type="text" readonly
+                               value="{{ grade.name }}"
+                               class="w-full border rounded p-3 bg-gray-100">
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-sm block mb-2">
+                            Subject
+                        </label>
+                        <input type="text" id="subjectInput" readonly
+                               value="{{ subject }}"
+                               class="w-full border rounded p-3 bg-gray-100">
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-sm block mb-2">
+                            Term
+                        </label>
+                        <input type="text" id="termInput" readonly
+                               value="{{ term }}"
+                               class="w-full border rounded p-3 bg-gray-100">
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-sm block mb-2">
+                            Year
+                        </label>
+                        <input type="text" id="yearInput" readonly
+                               value="{{ year }}"
+                               class="w-full border rounded p-3 bg-gray-100">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <form method="POST" id="schemeForm">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="subject" value="{{ subject }}">
+                <input type="hidden" name="term" value="{{ term }}">
+                <input type="hidden" name="year" value="{{ year }}">
+
+                <div class="bg-white p-4 rounded-lg mb-5 border">
+
+                    <h2 class="text-xl font-bold text-gray-800">
+                        Week {{ week }} – Scheme Details
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        You may write in paragraphs, numbered points or bullet points.
+                        Use the formatting controls below each section.
+                    </p>
+
+                </div>
+
+                {% with fields=scheme %}
+
+                <!-- TOPIC -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        TOPIC / SUB-TOPIC
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="topic_subtopic" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="topic_subtopic" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="topic_subtopic"
+                              id="topic_subtopic"
+                              data-preview="previewTopic"
+                              required
+                              placeholder="Enter the topic and sub-topics...">{{ fields.topic_subtopic|default:'' }}</textarea>
+                </div>
+
+                <!-- LEARNING OUTCOMES -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        LEARNING OUTCOMES
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="learning_outcomes" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="learning_outcomes" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="learning_outcomes"
+                              id="learning_outcomes"
+                              data-preview="previewOutcomes"
+                              required
+                              placeholder="Enter the learning outcomes...">{{ fields.learning_outcomes|default:'' }}</textarea>
+                </div>
+
+                <!-- KNOWLEDGE -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        KNOWLEDGE
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="knowledge" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="knowledge" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="knowledge"
+                              id="knowledge"
+                              data-preview="previewKnowledge"
+                              required
+                              placeholder="Enter the knowledge learners should acquire...">{{ fields.knowledge|default:'' }}</textarea>
+                </div>
+
+                <!-- SKILLS -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        SKILLS
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="skills" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="skills" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="skills"
+                              id="skills"
+                              data-preview="previewSkills"
+                              required
+                              placeholder="Enter the skills learners should develop...">{{ fields.skills|default:'' }}</textarea>
+                </div>
+
+                <!-- VALUES -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        VALUES
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="values" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="values" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="values"
+                              id="values"
+                              data-preview="previewValues"
+                              required
+                              placeholder="Enter the values to be developed...">{{ fields.values|default:'' }}</textarea>
+                </div>
+
+                <!-- TEACHING METHODS -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        TEACHING METHODS
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="teaching_methods" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="teaching_methods" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="teaching_methods"
+                              id="teaching_methods"
+                              data-preview="previewMethods"
+                              required
+                              placeholder="Examples: Question and answer, group discussion, individual work...">{{ fields.teaching_methods|default:'' }}</textarea>
+                </div>
+
+                <!-- TEACHING AIDS -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        TEACHING / LEARNING AIDS
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="teaching_learning_aids" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="teaching_learning_aids" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="teaching_learning_aids"
+                              id="teaching_learning_aids"
+                              data-preview="previewAids"
+                              required
+                              placeholder="Examples: Charts, chalkboard, textbooks...">{{ fields.teaching_learning_aids|default:'' }}</textarea>
+                </div>
+
+                <!-- REFERENCES -->
+
+                <div class="editor-section">
+                    <label class="font-bold text-gray-800 block mb-3">
+                        REFERENCES
+                    </label>
+
+                    <div class="editor-toolbar">
+                        <button type="button" data-target="references" data-marker="bullet">• Bullet point</button>
+                        <button type="button" data-target="references" data-marker="number">1. Numbered point</button>
+                    </div>
+
+                    <textarea name="references"
+                              id="references"
+                              data-preview="previewReferences"
+                              required
+                              placeholder="Enter the syllabus, pupils' books and other references...">{{ fields.references|default:'' }}</textarea>
+                </div>
+
+                {% endwith %}
+
+                <!-- ACTIONS -->
+
+                <div class="flex flex-col sm:flex-row gap-3 mt-6">
+
+                    <button type="button"
+                            onclick="showPreview()"
+                            class="flex-1 bg-gray-700 hover:bg-gray-800 text-white font-bold py-4 rounded-lg">
+                        Preview Before Saving
+                    </button>
+
+                    <button type="submit"
+                            class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-lg">
+                        Save Week {{ week }} Scheme
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- DOCUMENT PREVIEW -->
+
+    <div id="previewArea" style="display:none;">
+
+        <div id="previewScaler">
+
+            <div id="schemeDocument">
+
+                <div class="document-heading">
+
+                    <div class="ministry">
+                        MINISTRY OF EDUCATION
+                    </div>
+                    <div class="ministry">
+                        SISHEMO EDUCATION TRUST
+                    </div>
+
+                    <div class="document-title">
+                        SCHEMES OF WORK
+                    </div>
+
+                </div>
+
+                <div class="document-details">
+
+                    <div>
+                        GRADE: <span>{{ grade.name }}</span>
+                    </div>
+
+                    <div>
+                        SUBJECT: <span>{{ subject }}</span>
+                    </div>
+
+                    <div>
+                        TERM: <span>{{ term }}</span>
+                    </div>
+
+                    <div>
+                        YEAR: <span>{{ year }}</span>
+                    </div>
+
+                </div>
+
+                <table class="scheme-table">
+
+                    <thead>
+                        <tr>
+                            <th class="week-cell">WK</th>
+                            <th class="topic-cell">TOPIC / SUB-TOPIC</th>
+                            <th class="outcomes-cell">LEARNING OUTCOMES</th>
+                            <th class="knowledge-cell">KNOWLEDGE</th>
+                            <th class="skills-cell">SKILLS</th>
+                            <th class="values-cell">VALUES</th>
+                            <th class="methods-cell">TEACHING METHODS</th>
+                            <th class="aids-cell">T/L AIDS</th>
+                            <th class="references-cell">REFERENCES</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+
+                            <td class="week-cell">
+                                {{ week }}
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewTopic"></div>
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewOutcomes"></div>
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewKnowledge"></div>
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewSkills"></div>
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewValues"></div>
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewMethods"></div>
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewAids"></div>
+                            </td>
+
+                            <td>
+                                <div class="preview-content" id="previewReferences"></div>
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PREVIEW ACTIONS -->
+
+    <div id="previewActions" style="display:none;"
+         class="flex flex-col sm:flex-row gap-3 mt-5">
+
+        <button type="button"
+                onclick="showEditor()"
+                class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 rounded-lg">
+            ← Continue Editing
+        </button>
+
+        <button type="button"
+                onclick="window.print()"
+                class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-lg">
+            Print Preview
+        </button>
+
+        <button type="button"
+                onclick="document.getElementById('schemeForm').requestSubmit()"
+                class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-lg">
+            Save Scheme
+        </button>
+
+    </div>
+
+    <!-- WEEK NAVIGATION -->
+
+    <div class="flex justify-between mt-8 border-t pt-5">
+
+        {% if week > 1 %}
+        <a href="{% url 'teacher_scheme_week' grade.id week|add:'-1' %}?subject={{ subject|urlencode }}&term={{ term|urlencode }}&year={{ year }}"
+           class="text-teal-700 font-semibold">
+            ← Previous Week
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+
+        {% if week < 13 %}
+        <a href="{% url 'teacher_scheme_week' grade.id week|add:'1' %}?subject={{ subject|urlencode }}&term={{ term|urlencode }}&year={{ year }}"
+           class="text-teal-700 font-semibold">
+            Next Week →
+        </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<script>
+    // LIVE PREVIEW
+
+    const previewFields = {
+        'topic_subtopic': 'previewTopic',
+        'learning_outcomes': 'previewOutcomes',
+        'knowledge': 'previewKnowledge',
+        'skills': 'previewSkills',
+        'values': 'previewValues',
+        'teaching_methods': 'previewMethods',
+        'teaching_learning_aids': 'previewAids',
+        'references': 'previewReferences'
+    };
+
+    function updatePreview() {
+        Object.keys(previewFields).forEach(function(field) {
+
+            const input = document.getElementById(field);
+            const preview = document.getElementById(previewFields[field]);
+
+            if (input && preview) {
+                preview.textContent = input.value || '';
+            }
+
+        });
+    }
+
+    // INSERT BULLETS AND NUMBERING
+
+    document.querySelectorAll('[data-target]').forEach(function(button) {
+
+        button.addEventListener('click', function() {
+
+            const textarea = document.getElementById(
+                button.dataset.target
+            );
+
+            const marker = button.dataset.marker === 'bullet'
+                ? '• '
+                : '1. ';
+
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+
+            const currentLineStart = textarea.value.lastIndexOf(
+                '\n', start - 1
+            ) + 1;
+
+            const insertion = marker;
+
+            textarea.value =
+                textarea.value.substring(0, currentLineStart) +
+                insertion +
+                textarea.value.substring(currentLineStart);
+
+            textarea.focus();
+
+            const cursor = start + insertion.length;
+
+            textarea.setSelectionRange(cursor, cursor);
+
+            updatePreview();
+
+        });
+
+    });
+
+    // UPDATE PREVIEW WHEN TYPING
+
+    Object.keys(previewFields).forEach(function(field) {
+
+        const input = document.getElementById(field);
+
+        if (input) {
+            input.addEventListener('input', updatePreview);
+        }
+
+    });
+
+    // SWITCH TO EDITOR
+
+    function showEditor() {
+
+        document.getElementById('editorArea').style.display = 'block';
+        document.getElementById('previewArea').style.display = 'none';
+        document.getElementById('previewActions').style.display = 'none';
+
+        document.getElementById('editButton').classList.add('ring-2');
+        document.getElementById('previewButton').classList.remove('ring-2');
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+    }
+
+    // RESPONSIVE DOCUMENT SCALING
+
+    function scaleDocument() {
+
+        const area = document.getElementById('previewArea');
+        const scaler = document.getElementById('previewScaler');
+        const documentPage = document.getElementById('schemeDocument');
+
+        if (!area || !scaler || !documentPage) return;
+
+        const availableWidth = area.clientWidth;
+        const documentWidth = 1120;
+
+        const scale = Math.min(
+            availableWidth / documentWidth,
+            1
+        );
+
+        scaler.style.width = documentWidth + 'px';
+        scaler.style.transform = 'scale(' + scale + ')';
+
+        area.style.height =
+            (documentPage.offsetHeight * scale + 24) + 'px';
+
+    }
+
+    // SWITCH TO PREVIEW
+
+    function showPreview() {
+
+        updatePreview();
+
+        document.getElementById('editorArea').style.display = 'none';
+        document.getElementById('previewArea').style.display = 'block';
+        document.getElementById('previewActions').style.display = 'flex';
+
+        document.getElementById('previewButton').classList.add('ring-2');
+        document.getElementById('editButton').classList.remove('ring-2');
+
+        requestAnimationFrame(function() {
+            scaleDocument();
+        });
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+    }
+
+    window.addEventListener('resize', function() {
+        if (document.getElementById('previewArea').style.display !== 'none') {
+            scaleDocument();
+        }
+    });
+
+    updatePreview();
+</script>
+
+{% endblock %}

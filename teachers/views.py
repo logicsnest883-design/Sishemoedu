@@ -8,6 +8,16 @@ from .forms import StudentScoreForm
 from django.utils import timezone
 from Core.models import Subject
 
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.urls import reverse
+from urllib.parse import urlencode
+
+from students.models import Grade
+from .models import SchemeOfWork
+
+
 
 @login_required
 def teacher_dashboard(request):
@@ -1215,5 +1225,209 @@ def class_register(request):
             "year": year,
             "term": term,
             "days": days,
+        }
+    )
+
+
+
+
+
+
+
+
+
+
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+
+from students.models import Grade
+from .models import SchemeOfWork
+
+
+@login_required
+def teacher_schemes(request):
+    grades = Grade.objects.filter(
+        teacher__user=request.user
+    )
+
+    selected_grade = request.GET.get('grade')
+    subject = request.GET.get('subject', '').strip()
+    term = request.GET.get('term', '')
+    year = request.GET.get('year', '')
+
+    schemes = []
+    grade = None
+
+    if selected_grade and subject and term and year:
+        grade = get_object_or_404(
+            grades,
+            id=selected_grade
+        )
+
+        schemes = SchemeOfWork.objects.filter(
+            grade=grade,
+            subject__iexact=subject,
+            term=term,
+            year=year
+        ).order_by('week')
+
+    saved_weeks = {
+        scheme.week for scheme in schemes
+    }
+
+    return render(
+        request,
+        'teachers/teacher_schemes.html',
+        {
+            'grades': grades,
+            'grade': grade,
+            'subject': subject,
+            'term': term,
+            'year': year,
+            'saved_weeks': saved_weeks,
+            'weeks': range(1, 14),
+        }
+    )
+
+
+@login_required
+def teacher_scheme_week(request, grade_id, week):
+
+    grade = get_object_or_404(
+        Grade,
+        id=grade_id,
+        teacher__user=request.user
+    )
+
+    if week < 1 or week > 13:
+        messages.error(request, "Invalid week selected.")
+        return redirect('teacher_schemes')
+
+    subject = request.GET.get('subject', '').strip()
+    term = request.GET.get('term', '').strip()
+    year = request.GET.get('year', '').strip()
+
+    # Save or update the weekly scheme
+    if request.method == 'POST':
+
+        subject = request.POST.get('subject', '').strip()
+        term = request.POST.get('term', '').strip()
+        year = request.POST.get('year', '').strip()
+
+        if not subject or not term or not year:
+            messages.error(
+                request,
+                "Please provide the subject, term and year."
+            )
+        else:
+            try:
+                year = int(year)
+            except (ValueError, TypeError):
+                messages.error(
+                    request,
+                    "Please enter a valid year."
+                )
+            else:
+
+                fields = [
+                    'topic_subtopic',
+                    'learning_outcomes',
+                    'knowledge',
+                    'skills',
+                    'values',
+                    'teaching_methods',
+                    'teaching_learning_aids',
+                    'references',
+                ]
+
+                data = {
+                    field: request.POST.get(field, '').strip()
+                    for field in fields
+                }
+
+                if not all(data.values()):
+                    messages.error(
+                        request,
+                        "Please complete all scheme sections."
+                    )
+                else:
+
+                    SchemeOfWork.objects.update_or_create(
+                        grade=grade,
+                        subject=subject,
+                        term=term,
+                        year=year,
+                        week=week,
+                        defaults=data
+                    )
+
+                    messages.success(
+                        request,
+                        f"Week {week} scheme saved successfully!"
+                    )
+
+                    # Correct redirect preserving all selections
+                    url = reverse(
+                        'teacher_scheme_week',
+                        kwargs={
+                            'grade_id': grade.id,
+                            'week': week
+                        }
+                    )
+
+                    query = urlencode({
+                        'subject': subject,
+                        'term': term,
+                        'year': year
+                    })
+
+                    return redirect(f'{url}?{query}')
+
+        # Keep the user on the same week if validation fails
+        url = reverse(
+            'teacher_scheme_week',
+            kwargs={
+                'grade_id': grade.id,
+                'week': week
+            }
+        )
+
+        query = urlencode({
+            'subject': subject,
+            'term': term,
+            'year': year
+        })
+
+        return redirect(f'{url}?{query}')
+
+    # Retrieve an existing scheme for editing
+    scheme = None
+
+    if subject and term and year:
+        try:
+            year = int(year)
+
+            scheme = SchemeOfWork.objects.filter(
+                grade=grade,
+                subject__iexact=subject,
+                term=term,
+                year=year,
+                week=week
+            ).first()
+
+        except (ValueError, TypeError):
+            messages.error(request, "Invalid year selected.")
+
+    return render(
+        request,
+        'teachers/teacher_scheme_week.html',
+        {
+            'grade': grade,
+            'week': week,
+            'scheme': scheme,
+            'subject': subject,
+            'term': term,
+            'year': year,
         }
     )

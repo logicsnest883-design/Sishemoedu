@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ grade.name }} Schemes of Work{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-50 py-8">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+        <!-- HEADER -->
+        <div class="mb-8">
+
+            <a href="{% url 'headteacher_schemes' %}"
+               class="text-sm text-blue-600 font-semibold hover:underline">
+                ← Back to Grades
+            </a>
+
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">
+                {{ grade.name }} Schemes of Work
+            </h1>
+
+            <p class="text-gray-500 mt-2">
+                Select a submitted scheme to review all 13 weeks.
+            </p>
+
+        </div>
+
+        {% if schemes %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                {% for scheme in schemes %}
+
+                    <a href="{% url 'headteacher_scheme_detail' grade.id %}?subject={{ scheme.subject|urlencode }}&term={{ scheme.term|urlencode }}&year={{ scheme.year }}"
+                       class="block bg-white rounded-2xl border border-gray-100
+                              shadow-sm p-6 hover:shadow-lg
+                              hover:-translate-y-1 transition">
+
+                        <div class="flex items-center justify-between">
+
+                            <div class="w-14 h-14 rounded-2xl bg-blue-100
+                                        flex items-center justify-center text-3xl">
+                                📘
+                            </div>
+
+                            <span class="bg-orange-100 text-orange-700
+                                         text-xs font-bold px-3 py-1 rounded-full">
+                                Awaiting Review
+                            </span>
+
+                        </div>
+
+                        <h2 class="text-xl font-bold text-gray-900 mt-6">
+                            {{ scheme.subject }}
+                        </h2>
+
+                        <p class="text-gray-600 mt-2">
+                            {{ scheme.term }} · {{ scheme.year }}
+                        </p>
+
+                        <div class="mt-4 flex justify-between items-center">
+
+                            <span class="text-sm text-gray-500">
+                                {{ scheme.weeks_submitted }} of 13 weeks submitted
+                            </span>
+
+                            <span class="text-blue-700 font-semibold text-sm">
+                                Review →
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="bg-white rounded-2xl border shadow-sm p-10 text-center">
+
+                <div class="text-5xl mb-4">📚</div>
+
+                <h2 class="text-xl font-bold text-gray-800">
+                    No Pending Schemes
+                </h2>
+
+                <p class="text-gray-500 mt-2">
+                    There are no submitted schemes awaiting review for {{ grade.name }}.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

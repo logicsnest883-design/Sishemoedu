@@ -178,3 +178,5 @@ from decouple import config
 
 #OPENROUTER_API_KEY = config("OPENROUTER_API_KEY")
 
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+

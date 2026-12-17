@@ -29,4 +29,14 @@ urlpatterns = [
         views.teacher_scheme_week,
         name="teacher_scheme_week",
     ),
+    path(
+    'schemes/<int:grade_id>/<int:week>/generate/',
+    views.generate_scheme_content,
+    name='generate_scheme_content'
+    ),
+    path(
+    'schemes/<int:grade_id>/submit/',
+    views.submit_scheme_of_work,
+    name='submit_scheme_of_work'
+    ),
 ]

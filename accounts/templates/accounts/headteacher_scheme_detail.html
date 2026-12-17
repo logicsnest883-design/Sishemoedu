@@ -1,0 +1,229 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Scheme of Work{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-50 py-8">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+        <!-- HEADER -->
+        <div class="mb-8">
+
+            <a href="{% url 'headteacher_grade_schemes' grade.id %}"
+               class="text-sm text-blue-600 font-semibold hover:underline">
+                ← Back to {{ grade.name }} Schemes
+            </a>
+
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">
+                Scheme of Work Review
+            </h1>
+
+            <div class="bg-white rounded-xl border p-5 mt-5">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase font-semibold">
+                            Grade
+                        </p>
+                        <p class="font-bold text-gray-900 mt-1">
+                            {{ grade.name }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase font-semibold">
+                            Subject
+                        </p>
+                        <p class="font-bold text-gray-900 mt-1">
+                            {{ subject }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase font-semibold">
+                            Academic Period
+                        </p>
+                        <p class="font-bold text-gray-900 mt-1">
+                            {{ term }} - {{ year }}
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- WEEKLY SCHEMES -->
+        <div class="space-y-6">
+
+            {% for scheme in schemes %}
+
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+
+                    <div class="bg-blue-700 text-white px-5 py-4">
+                        <h2 class="text-lg font-bold">
+                            Week {{ scheme.week }}
+                        </h2>
+                    </div>
+
+                    <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <div class="md:col-span-2">
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                Topic / Subtopic
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.topic_subtopic|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                Learning Outcomes
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.learning_outcomes|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                Knowledge
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.knowledge|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                Skills
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.skills|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                Values
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.values|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                Teaching Methods
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.teaching_methods|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                Teaching / Learning Aids
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.teaching_learning_aids|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <h3 class="font-bold text-gray-800 mb-2">
+                                References
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
+                                {{ scheme.references|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- HEADTEACHER REVIEW -->
+        <div class="bg-white rounded-2xl border shadow-sm p-5 sm:p-7 mt-8">
+
+            <h2 class="text-xl font-bold text-gray-900">
+                Headteacher's Review
+            </h2>
+
+            <p class="text-sm text-gray-500 mt-1">
+                Approve this scheme or return it to the teacher with corrections.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'review_scheme_of_work' grade.id %}"
+                  class="mt-6">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="subject" value="{{ subject }}">
+                <input type="hidden" name="term" value="{{ term }}">
+                <input type="hidden" name="year" value="{{ year }}">
+
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    Review Comment
+                </label>
+
+                <textarea name="review_comment"
+                          rows="4"
+                          class="w-full border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                          placeholder="Write your feedback or corrections here..."></textarea>
+
+                <div class="flex flex-col sm:flex-row gap-3 mt-5">
+
+                    <button type="submit"
+                            name="action"
+                            value="approve"
+                            onclick="return confirm('Are you sure you want to approve this scheme?');"
+                            class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl">
+                        ✓ Approve Scheme
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="return"
+                            onclick="return confirmReturn();"
+                            class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl">
+                        ↩ Return for Corrections
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function confirmReturn() {
+    const comment = document.querySelector(
+        'textarea[name="review_comment"]'
+    ).value.trim();
+
+    if (!comment) {
+        alert("Please provide a reason before returning the scheme.");
+        return false;
+    }
+
+    return confirm("Return this scheme to the teacher for corrections?");
+}
+</script>
+
+{% endblock %}

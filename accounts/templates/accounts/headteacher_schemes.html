@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Schemes of Work Review{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-50 py-8">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+        <div class="mb-8">
+            <a href="{% url 'school_admin_dashboard' %}"
+               class="text-sm text-blue-600 font-semibold hover:underline">
+                ← Back to Dashboard
+            </a>
+
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">
+                Schemes of Work
+            </h1>
+
+            <p class="text-gray-500 mt-2">
+                Select a grade to review teachers' submitted schemes of work.
+            </p>
+        </div>
+
+        {% if grade_data %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                {% for item in grade_data %}
+
+                    <a href="{% url 'headteacher_grade_schemes' item.grade.id %}"
+                       class="block bg-white rounded-2xl shadow-sm border border-gray-100
+                              p-6 hover:shadow-lg hover:-translate-y-1 transition">
+
+                        <div class="flex items-center justify-between">
+
+                            <div class="w-14 h-14 rounded-2xl bg-violet-100
+                                        flex items-center justify-center text-3xl">
+                                📚
+                            </div>
+
+                            <span class="bg-orange-100 text-orange-700
+                                         text-sm font-bold px-3 py-1 rounded-full">
+                                {{ item.pending_count }} Pending
+                            </span>
+
+                        </div>
+
+                        <h2 class="text-xl font-bold text-gray-900 mt-6">
+                            {{ item.grade.name }}
+                        </h2>
+
+                        <p class="text-sm text-gray-500 mt-2">
+                            View submitted schemes for this grade.
+                        </p>
+
+                        <div class="mt-5 text-violet-700 font-semibold text-sm">
+                            View Schemes →
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="bg-white rounded-2xl shadow-sm border p-10 text-center">
+
+                <div class="text-5xl mb-4">📚</div>
+
+                <h2 class="text-xl font-bold text-gray-800">
+                    No Submitted Schemes
+                </h2>
+
+                <p class="text-gray-500 mt-2">
+                    There are currently no schemes of work awaiting review.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

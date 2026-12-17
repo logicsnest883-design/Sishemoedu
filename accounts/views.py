@@ -19,9 +19,21 @@ from teachers.views import (
     secondary_points,
 )
 
-
-
+from teachers.models import SchemeOfWork
 from io import BytesIO
+from django.shortcuts import get_object_or_404, render
+from django.db.models import Count
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_POST
+from django.utils import timezone
+from django.db import transaction
+from django.contrib import messages
+from django.urls import reverse
+from urllib.parse import urlencode
+
+from students.models import Grade
+from teachers.models import SchemeOfWork
 
 from django.http import FileResponse
 from reportlab.lib import colors
@@ -424,7 +436,6 @@ from django.utils import timezone
 from students.models import Student, Grade
 from fees.models import Payment
 
-
 def is_school_admin(user):
     return user.is_authenticated and user.is_staff
 
@@ -436,14 +447,23 @@ def school_admin_dashboard(request):
         status="pending"
     ).count()
 
+    pending_schemes_count = SchemeOfWork.objects.filter(
+        status="submitted"
+    ).values(
+        'grade',
+        'subject',
+        'term',
+        'year'
+    ).distinct().count()
+
     return render(
         request,
         "accounts/school_admin_dashboard.html",
         {
             "pending_payments_count": pending_payments_count,
+            "pending_schemes_count": pending_schemes_count,
         }
     )
-
 
 @user_passes_test(is_school_admin, login_url="/admin/login/")
 def pending_payments(request):
@@ -2171,4 +2191,206 @@ def payment_history(request):
             "payments": payments,
             "current_status": status,
         },
+    )
+
+
+
+
+
+
+@login_required
+@user_passes_test(is_school_admin, login_url="/admin/login/")
+def headteacher_schemes(request):
+
+    grades = Grade.objects.filter(
+        schemes__status='submitted'
+    ).distinct().order_by('name')
+
+    grade_data = []
+
+    for grade in grades:
+        pending_count = SchemeOfWork.objects.filter(
+            grade=grade,
+            status='submitted'
+        ).values(
+            'subject',
+            'term',
+            'year'
+        ).distinct().count()
+
+        grade_data.append({
+            'grade': grade,
+            'pending_count': pending_count,
+        })
+
+    return render(
+        request,
+        'accounts/headteacher_schemes.html',
+        {
+            'grade_data': grade_data,
+        }
+    )
+
+
+@login_required
+@user_passes_test(is_school_admin, login_url="/admin/login/")
+def headteacher_grade_schemes(request, grade_id):
+
+    grade = get_object_or_404(
+        Grade,
+        id=grade_id
+    )
+
+    schemes = SchemeOfWork.objects.filter(
+        grade=grade,
+        status='submitted'
+    ).values(
+        'subject',
+        'term',
+        'year'
+    ).annotate(
+        weeks_submitted=Count('id')
+    ).order_by(
+        '-year',
+        'term',
+        'subject'
+    )
+
+    return render(
+        request,
+        'accounts/headteacher_grade_schemes.html',
+        {
+            'grade': grade,
+            'schemes': schemes,
+        }
+    )
+
+
+
+
+@login_required
+@user_passes_test(is_school_admin, login_url="/admin/login/")
+def headteacher_scheme_detail(request, grade_id):
+
+    grade = get_object_or_404(Grade, id=grade_id)
+
+    subject = request.GET.get('subject', '').strip()
+    term = request.GET.get('term', '').strip()
+    year = request.GET.get('year', '').strip()
+
+    if not subject or not term or not year:
+        messages.error(request, "Invalid scheme details.")
+        return redirect(
+            'headteacher_grade_schemes',
+            grade_id=grade.id
+        )
+
+    schemes = SchemeOfWork.objects.filter(
+        grade=grade,
+        subject__iexact=subject,
+        term=term,
+        year=year,
+        status='submitted'
+    ).order_by('week')
+
+    if not schemes.exists():
+        messages.error(
+            request,
+            "This scheme is no longer awaiting review."
+        )
+        return redirect(
+            'headteacher_grade_schemes',
+            grade_id=grade.id
+        )
+
+    return render(
+        request,
+        'accounts/headteacher_scheme_detail.html',
+        {
+            'grade': grade,
+            'schemes': schemes,
+            'subject': subject,
+            'term': term,
+            'year': year,
+        }
+    )
+
+
+
+
+@login_required
+@user_passes_test(is_school_admin, login_url="/admin/login/")
+@require_POST
+def review_scheme_of_work(request, grade_id):
+
+    grade = get_object_or_404(Grade, id=grade_id)
+
+    subject = request.POST.get('subject', '').strip()
+    term = request.POST.get('term', '').strip()
+    year = request.POST.get('year', '').strip()
+    action = request.POST.get('action', '').strip()
+    comment = request.POST.get('review_comment', '').strip()
+
+    try:
+        year = int(year)
+    except (ValueError, TypeError):
+        messages.error(request, "Invalid academic year.")
+        return redirect('headteacher_schemes')
+
+    schemes = SchemeOfWork.objects.filter(
+        grade=grade,
+        subject__iexact=subject,
+        term=term,
+        year=year,
+        status='submitted'
+    )
+
+    if not schemes.exists():
+        messages.error(request, "This scheme is no longer awaiting review.")
+        return redirect(
+            'headteacher_grade_schemes',
+            grade_id=grade.id
+        )
+
+    if action == 'return' and not comment:
+        messages.error(
+            request,
+            "Please provide a reason when returning a scheme."
+        )
+
+    elif action not in ['approve', 'return']:
+        messages.error(request, "Invalid review action.")
+
+    else:
+        new_status = 'approved' if action == 'approve' else 'returned'
+
+        with transaction.atomic():
+            schemes.update(
+                status=new_status,
+                review_comment=comment,
+                reviewed_at=timezone.now(),
+                reviewed_by=request.user
+            )
+
+        if action == 'approve':
+            messages.success(
+                request,
+                f"{subject} for {grade.name} has been approved successfully."
+            )
+        else:
+            messages.success(
+                request,
+                f"{subject} for {grade.name} has been returned to the teacher."
+            )
+
+    query_string = urlencode({
+        'subject': subject,
+        'term': term,
+        'year': year,
+    })
+
+    return redirect(
+        f"{reverse('headteacher_scheme_detail', args=[grade.id])}?{query_string}"
+        if action == 'return' and not comment
+        else f"{reverse('headteacher_grade_schemes', args=[grade.id])}"
     )

@@ -16,7 +16,24 @@ from urllib.parse import urlencode
 
 from students.models import Grade
 from .models import SchemeOfWork
+import json
+import urllib.request
+import urllib.error
 
+from django.conf import settings
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
+from django.views.decorators.http import require_POST
+from django.db import transaction
+from django.utils import timezone
+from django.http import HttpResponseForbidden
+
+from students.models import Grade
+from .models import SchemeOfWork
 
 
 @login_required
@@ -1258,6 +1275,8 @@ def teacher_schemes(request):
 
     schemes = []
     grade = None
+    scheme_status = ''
+    review_comment = ''
 
     if selected_grade and subject and term and year:
         grade = get_object_or_404(
@@ -1276,6 +1295,11 @@ def teacher_schemes(request):
         scheme.week for scheme in schemes
     }
 
+    # All 13 weeks share the same submission/review status.
+    if schemes.exists():
+        scheme_status = schemes.first().status
+        review_comment = schemes.first().review_comment
+
     return render(
         request,
         'teachers/teacher_schemes.html',
@@ -1287,6 +1311,8 @@ def teacher_schemes(request):
             'year': year,
             'saved_weeks': saved_weeks,
             'weeks': range(1, 14),
+            'scheme_status': scheme_status,
+            'review_comment': review_comment,
         }
     )
 
@@ -1320,14 +1346,17 @@ def teacher_scheme_week(request, grade_id, week):
                 request,
                 "Please provide the subject, term and year."
             )
+
         else:
             try:
                 year = int(year)
+
             except (ValueError, TypeError):
                 messages.error(
                     request,
                     "Please enter a valid year."
                 )
+
             else:
 
                 fields = [
@@ -1351,6 +1380,7 @@ def teacher_scheme_week(request, grade_id, week):
                         request,
                         "Please complete all scheme sections."
                     )
+
                 else:
 
                     SchemeOfWork.objects.update_or_create(
@@ -1367,7 +1397,7 @@ def teacher_scheme_week(request, grade_id, week):
                         f"Week {week} scheme saved successfully!"
                     )
 
-                    # Correct redirect preserving all selections
+                    # Redirect while preserving selections
                     url = reverse(
                         'teacher_scheme_week',
                         kwargs={
@@ -1417,7 +1447,63 @@ def teacher_scheme_week(request, grade_id, week):
             ).first()
 
         except (ValueError, TypeError):
-            messages.error(request, "Invalid year selected.")
+            messages.error(
+                request,
+                "Invalid year selected."
+            )
+            year = ''
+
+    # --------------------------------------------------
+    # PREPARE ALL 13 WEEKS FOR THE FULL SCHEME PREVIEW
+    # --------------------------------------------------
+
+    weekly_schemes = []
+
+    fields = [
+        'topic_subtopic',
+        'learning_outcomes',
+        'knowledge',
+        'skills',
+        'values',
+        'teaching_methods',
+        'teaching_learning_aids',
+        'references',
+    ]
+
+    if subject and term and year:
+
+        saved_schemes = SchemeOfWork.objects.filter(
+            grade=grade,
+            subject__iexact=subject,
+            term=term,
+            year=year
+        )
+
+        schemes_by_week = {
+            item.week: item
+            for item in saved_schemes
+        }
+
+        # Always prepare 13 rows, including weeks not yet saved
+        for week_number in range(1, 14):
+
+            item = schemes_by_week.get(week_number)
+
+            row = {
+                'week': week_number,
+            }
+
+            for field in fields:
+                row[field] = (
+                    getattr(item, field, '')
+                    if item else ''
+                )
+
+            weekly_schemes.append(row)
+
+    # --------------------------------------------------
+    # RENDER PAGE
+    # --------------------------------------------------
 
     return render(
         request,
@@ -1429,5 +1515,412 @@ def teacher_scheme_week(request, grade_id, week):
             'subject': subject,
             'term': term,
             'year': year,
+            'weekly_schemes': weekly_schemes,
         }
+    )
+
+
+
+
+
+
+
+
+
+
+@login_required
+@require_POST
+def generate_scheme_content(request, grade_id, week):
+
+    import json
+    import urllib.request
+    import urllib.error
+    import socket
+    import logging
+
+    from django.conf import settings
+    from django.http import JsonResponse
+
+    logger = logging.getLogger(__name__)
+
+    grade = get_object_or_404(
+        Grade,
+        id=grade_id,
+        teacher__user=request.user
+    )
+
+    if week < 1 or week > 13:
+        return JsonResponse({
+            'success': False,
+            'error': 'Invalid week selected.'
+        }, status=400)
+
+    try:
+        data = json.loads(request.body)
+    except Exception as error:
+        return JsonResponse({
+            'success': False,
+            'error': f'Invalid request data: {str(error)}'
+        }, status=400)
+
+    subject = str(data.get('subject', '')).strip()
+    term = str(data.get('term', '')).strip()
+    topic = str(data.get('topic_subtopic', '')).strip()
+    references = str(data.get('references', '')).strip()
+    guidance = str(data.get('guidance', '')).strip()
+
+    if not subject or not term or not topic or not references:
+        return JsonResponse({
+            'success': False,
+            'error': 'Enter the subject, term, topic and references.'
+        }, status=400)
+
+    if (
+        len(subject) > 100 or
+        len(term) > 30 or
+        len(topic) > 4000 or
+        len(references) > 3000 or
+        len(guidance) > 3000
+    ):
+        return JsonResponse({
+            'success': False,
+            'error': 'Some information is too long.'
+        }, status=400)
+
+    api_key = getattr(settings, 'GROQ_API_KEY', '')
+
+    if not api_key:
+        return JsonResponse({
+            'success': False,
+            'error': 'Groq API key is missing from settings.py.'
+        }, status=500)
+
+    system_prompt = """
+You are an experienced Zambian school teacher and curriculum
+planning specialist.
+
+Generate professional weekly schemes of work suitable for
+Zambian schools.
+
+Generate exactly these six sections:
+
+1. Learning Outcomes
+2. Knowledge
+3. Skills
+4. Values
+5. Teaching Methods
+6. Teaching/Learning Aids
+
+INSTRUCTIONS:
+
+- Use the specified grade and subject.
+- Make learning outcomes measurable and achievable.
+- Make knowledge directly relevant to the topic.
+- Include practical skills learners should develop.
+- Include appropriate educational values.
+- Give realistic teaching methods with learner participation.
+- Suggest teaching aids realistically available in schools.
+- Use numbered points or bullet points.
+- Avoid unnecessary repetition.
+- Follow the teacher's additional instructions.
+- Keep the language professional and clear.
+- Do not invent syllabus page numbers or unsupported curriculum claims.
+- Do not generate or change references.
+- Return valid JSON only.
+
+Use this exact structure:
+
+{
+    "learning_outcomes": "1. ...\\n2. ...",
+    "knowledge": "1. ...\\n2. ...",
+    "skills": "1. ...\\n2. ...",
+    "values": "1. ...\\n2. ...",
+    "teaching_methods": "1. ...\\n2. ...",
+    "teaching_learning_aids": "1. ...\\n2. ..."
+}
+"""
+
+    user_prompt = f"""
+Prepare a weekly scheme of work using these details:
+
+GRADE: {grade.name}
+SUBJECT: {subject}
+TERM: {term}
+WEEK: {week}
+
+TOPIC / SUB-TOPIC:
+{topic}
+
+TEACHER'S REFERENCES:
+{references}
+
+ADDITIONAL GUIDANCE:
+{guidance if guidance else 'No additional guidance supplied.'}
+
+Generate all six sections.
+"""
+
+    payload = {
+        'model': 'openai/gpt-oss-20b',
+        'messages': [
+            {
+                'role': 'system',
+                'content': system_prompt
+            },
+            {
+                'role': 'user',
+                'content': user_prompt
+            }
+        ],
+        'response_format': {
+            'type': 'json_object'
+        },
+        'temperature': 0.7,
+        'max_completion_tokens': 3000
+    }
+
+    api_request = urllib.request.Request(
+        'https://api.groq.com/openai/v1/chat/completions',
+        data=json.dumps(payload).encode('utf-8'),
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json',
+            'User-Agent': 'SishemoEducationTrust/1.0 (Django Scheme Generator)'
+        },
+        method='POST'
+    )
+
+    try:
+
+        logger.info("Sending scheme generation request to Groq.")
+
+        with urllib.request.urlopen(
+            api_request,
+            timeout=60
+        ) as response:
+
+            raw_response = response.read().decode('utf-8')
+
+            result = json.loads(raw_response)
+
+        content = result['choices'][0]['message']['content']
+
+        generated = json.loads(content)
+
+        required_fields = [
+            'learning_outcomes',
+            'knowledge',
+            'skills',
+            'values',
+            'teaching_methods',
+            'teaching_learning_aids'
+        ]
+
+        clean_generated = {}
+
+        for field in required_fields:
+
+            value = generated.get(field)
+
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f'Invalid or empty generated section: {field}'
+                )
+
+            clean_generated[field] = value.strip()
+
+        logger.info("Groq scheme generation successful.")
+
+        return JsonResponse({
+            'success': True,
+            'generated': clean_generated
+        })
+
+    except urllib.error.HTTPError as error:
+
+        error_body = error.read().decode(
+            'utf-8',
+            errors='replace'
+        )
+
+        logger.error(
+            "GROQ HTTP ERROR %s: %s",
+            error.code,
+            error_body
+        )
+
+        return JsonResponse({
+            'success': False,
+            'error': (
+                f'Groq HTTP Error {error.code}: {error_body}'
+            )
+        }, status=502)
+
+    except urllib.error.URLError as error:
+
+        logger.exception("GROQ CONNECTION ERROR")
+
+        return JsonResponse({
+            'success': False,
+            'error': f'Could not connect to Groq: {str(error.reason)}'
+        }, status=503)
+
+    except socket.timeout:
+
+        logger.exception("GROQ REQUEST TIMEOUT")
+
+        return JsonResponse({
+            'success': False,
+            'error': 'Groq request timed out after 60 seconds.'
+        }, status=504)
+
+    except (KeyError, IndexError, TypeError, ValueError) as error:
+
+        logger.exception("GROQ RESPONSE PROCESSING ERROR")
+
+        return JsonResponse({
+            'success': False,
+            'error': f'Groq response processing error: {str(error)}'
+        }, status=502)
+
+    except Exception as error:
+
+        logger.exception("UNEXPECTED SCHEME GENERATION ERROR")
+
+        return JsonResponse({
+            'success': False,
+            'error': f'Unexpected error: {str(error)}'
+        }, status=500)
+
+
+
+
+
+@login_required
+@require_POST
+def submit_scheme_of_work(request, grade_id):
+
+    # Confirm that this grade belongs to the logged-in teacher
+    grade = get_object_or_404(
+        Grade,
+        id=grade_id,
+        teacher__user=request.user
+    )
+
+    subject = request.POST.get('subject', '').strip()
+    term = request.POST.get('term', '').strip()
+    year = request.POST.get('year', '').strip()
+
+    # Validate the selected scheme
+    if not subject or not term or not year:
+        messages.error(
+            request,
+            "Please select a subject, term and year."
+        )
+        return redirect('teacher_schemes')
+
+    try:
+        year = int(year)
+    except (ValueError, TypeError):
+        messages.error(
+            request,
+            "Invalid academic year."
+        )
+        return redirect('teacher_schemes')
+
+    # Retrieve all 13 weekly records for this scheme
+    schemes = SchemeOfWork.objects.filter(
+        grade=grade,
+        subject__iexact=subject,
+        term=term,
+        year=year
+    )
+
+    # Check that all 13 weeks have been saved
+    saved_weeks = set(
+        schemes.values_list('week', flat=True)
+    )
+
+    required_weeks = set(range(1, 14))
+
+    missing_weeks = sorted(required_weeks - saved_weeks)
+
+    if missing_weeks:
+        messages.error(
+            request,
+            "You cannot submit this scheme yet. "
+            "Please complete and save all 13 weeks. "
+            f"Missing weeks: {', '.join(map(str, missing_weeks))}."
+        )
+        return redirect(
+            f"{reverse('teacher_schemes')}?"
+            f"grade={grade.id}&subject={subject}&term={term}&year={year}"
+        )
+
+    # Check that all sections are completed
+    required_fields = [
+        'topic_subtopic',
+        'learning_outcomes',
+        'knowledge',
+        'skills',
+        'values',
+        'teaching_methods',
+        'teaching_learning_aids',
+        'references',
+    ]
+
+    incomplete_weeks = []
+
+    for scheme in schemes:
+
+        for field in required_fields:
+
+            if not getattr(scheme, field, '').strip():
+                incomplete_weeks.append(scheme.week)
+                break
+
+    if incomplete_weeks:
+        incomplete_weeks = sorted(set(incomplete_weeks))
+
+        messages.error(
+            request,
+            "Some weeks have incomplete sections. "
+            f"Please check weeks: {', '.join(map(str, incomplete_weeks))}."
+        )
+
+        return redirect(
+            f"{reverse('teacher_schemes')}?"
+            f"grade={grade.id}&subject={subject}&term={term}&year={year}"
+        )
+
+    # Prevent resubmitting an already submitted or approved scheme
+    if schemes.filter(status__in=['submitted', 'approved']).exists():
+
+        messages.warning(
+            request,
+            "This scheme has already been submitted or approved."
+        )
+
+        return redirect(
+            f"{reverse('teacher_schemes')}?"
+            f"grade={grade.id}&subject={subject}&term={term}&year={year}"
+        )
+
+    # Submit all 13 weeks together
+    with transaction.atomic():
+
+        schemes.update(
+            status='submitted',
+            submitted_at=timezone.now()
+        )
+
+    messages.success(
+        request,
+        f"{grade} {subject} scheme for {term} {year} "
+        "has been submitted successfully for headteacher review."
+    )
+
+    return redirect(
+        f"{reverse('teacher_schemes')}?"
+        f"grade={grade.id}&subject={subject}&term={term}&year={year}"
     )

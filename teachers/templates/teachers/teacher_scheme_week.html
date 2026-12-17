@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load static %}
 
@@ -62,8 +61,6 @@
     .editor-toolbar button:hover {
         background: #e2e8f0;
     }
-
-    /* PREVIEW DOCUMENT */
 
     #previewArea {
         width: 100%;
@@ -145,8 +142,8 @@
     }
 
     .scheme-table td {
-        min-height: 180px;
         line-height: 1.35;
+        min-height: 75px;
     }
 
     .scheme-table .week-cell {
@@ -155,42 +152,19 @@
         width: 4%;
     }
 
-    .scheme-table .topic-cell {
-        width: 13%;
-    }
-
-    .scheme-table .outcomes-cell {
-        width: 13%;
-    }
-
-    .scheme-table .knowledge-cell {
-        width: 13%;
-    }
-
-    .scheme-table .skills-cell {
-        width: 13%;
-    }
-
-    .scheme-table .values-cell {
-        width: 10%;
-    }
-
-    .scheme-table .methods-cell {
-        width: 13%;
-    }
-
-    .scheme-table .aids-cell {
-        width: 11%;
-    }
-
-    .scheme-table .references-cell {
-        width: 10%;
-    }
+    .scheme-table .topic-cell { width: 13%; }
+    .scheme-table .outcomes-cell { width: 13%; }
+    .scheme-table .knowledge-cell { width: 13%; }
+    .scheme-table .skills-cell { width: 13%; }
+    .scheme-table .values-cell { width: 10%; }
+    .scheme-table .methods-cell { width: 13%; }
+    .scheme-table .aids-cell { width: 11%; }
+    .scheme-table .references-cell { width: 10%; }
 
     .preview-content {
         white-space: pre-wrap;
         word-break: break-word;
-        min-height: 100px;
+        min-height: 75px;
     }
 
     .preview-buttons {
@@ -198,6 +172,11 @@
         flex-wrap: wrap;
         gap: 10px;
         margin-bottom: 18px;
+    }
+
+    #generateSchemeButton:disabled {
+        opacity: .65;
+        cursor: not-allowed;
     }
 
     @media print {
@@ -251,13 +230,23 @@
         .scheme-table td {
             padding: 4px !important;
         }
+
+        .scheme-table tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .document-heading,
+        .document-details {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
     }
 </style>
 
 <div class="max-w-7xl mx-auto px-3 sm:px-5 py-6">
 
     <!-- TOP NAVIGATION -->
-
     <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
 
         <a href="{% url 'teacher_schemes' %}?grade={{ grade.id }}&subject={{ subject|urlencode }}&term={{ term|urlencode }}&year={{ year }}"
@@ -272,7 +261,6 @@
     </div>
 
     <!-- PAGE HEADING -->
-
     <div class="text-center mb-6">
         <h1 class="text-2xl sm:text-3xl font-bold text-teal-800">
             SCHEMES OF WORK
@@ -284,7 +272,6 @@
     </div>
 
     <!-- VIEW SWITCH -->
-
     <div class="preview-buttons">
 
         <button type="button"
@@ -298,17 +285,17 @@
                 id="previewButton"
                 onclick="showPreview()"
                 class="bg-gray-700 text-white px-5 py-3 rounded-lg font-bold">
-            Preview Scheme
+            Preview All 13 Weeks
         </button>
 
     </div>
 
     <!-- EDITOR -->
-
     <div id="editorArea">
 
         <div class="scheme-editor">
 
+            <!-- DOCUMENT INFORMATION -->
             <div class="bg-white rounded-lg p-4 mb-5 border">
 
                 <h2 class="font-bold text-lg text-gray-800 mb-4">
@@ -318,36 +305,28 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
                     <div>
-                        <label class="font-bold text-sm block mb-2">
-                            Grade
-                        </label>
+                        <label class="font-bold text-sm block mb-2">Grade</label>
                         <input type="text" readonly
                                value="{{ grade.name }}"
                                class="w-full border rounded p-3 bg-gray-100">
                     </div>
 
                     <div>
-                        <label class="font-bold text-sm block mb-2">
-                            Subject
-                        </label>
+                        <label class="font-bold text-sm block mb-2">Subject</label>
                         <input type="text" id="subjectInput" readonly
                                value="{{ subject }}"
                                class="w-full border rounded p-3 bg-gray-100">
                     </div>
 
                     <div>
-                        <label class="font-bold text-sm block mb-2">
-                            Term
-                        </label>
+                        <label class="font-bold text-sm block mb-2">Term</label>
                         <input type="text" id="termInput" readonly
                                value="{{ term }}"
                                class="w-full border rounded p-3 bg-gray-100">
                     </div>
 
                     <div>
-                        <label class="font-bold text-sm block mb-2">
-                            Year
-                        </label>
+                        <label class="font-bold text-sm block mb-2">Year</label>
                         <input type="text" id="yearInput" readonly
                                value="{{ year }}"
                                class="w-full border rounded p-3 bg-gray-100">
@@ -381,7 +360,6 @@
                 {% with fields=scheme %}
 
                 <!-- TOPIC -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         TOPIC / SUB-TOPIC
@@ -394,13 +372,11 @@
 
                     <textarea name="topic_subtopic"
                               id="topic_subtopic"
-                              data-preview="previewTopic"
                               required
                               placeholder="Enter the topic and sub-topics...">{{ fields.topic_subtopic|default:'' }}</textarea>
                 </div>
 
                 <!-- LEARNING OUTCOMES -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         LEARNING OUTCOMES
@@ -413,13 +389,11 @@
 
                     <textarea name="learning_outcomes"
                               id="learning_outcomes"
-                              data-preview="previewOutcomes"
                               required
                               placeholder="Enter the learning outcomes...">{{ fields.learning_outcomes|default:'' }}</textarea>
                 </div>
 
                 <!-- KNOWLEDGE -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         KNOWLEDGE
@@ -432,13 +406,11 @@
 
                     <textarea name="knowledge"
                               id="knowledge"
-                              data-preview="previewKnowledge"
                               required
                               placeholder="Enter the knowledge learners should acquire...">{{ fields.knowledge|default:'' }}</textarea>
                 </div>
 
                 <!-- SKILLS -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         SKILLS
@@ -451,13 +423,11 @@
 
                     <textarea name="skills"
                               id="skills"
-                              data-preview="previewSkills"
                               required
                               placeholder="Enter the skills learners should develop...">{{ fields.skills|default:'' }}</textarea>
                 </div>
 
                 <!-- VALUES -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         VALUES
@@ -470,13 +440,11 @@
 
                     <textarea name="values"
                               id="values"
-                              data-preview="previewValues"
                               required
                               placeholder="Enter the values to be developed...">{{ fields.values|default:'' }}</textarea>
                 </div>
 
                 <!-- TEACHING METHODS -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         TEACHING METHODS
@@ -489,13 +457,11 @@
 
                     <textarea name="teaching_methods"
                               id="teaching_methods"
-                              data-preview="previewMethods"
                               required
                               placeholder="Examples: Question and answer, group discussion, individual work...">{{ fields.teaching_methods|default:'' }}</textarea>
                 </div>
 
                 <!-- TEACHING AIDS -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         TEACHING / LEARNING AIDS
@@ -508,13 +474,11 @@
 
                     <textarea name="teaching_learning_aids"
                               id="teaching_learning_aids"
-                              data-preview="previewAids"
                               required
                               placeholder="Examples: Charts, chalkboard, textbooks...">{{ fields.teaching_learning_aids|default:'' }}</textarea>
                 </div>
 
                 <!-- REFERENCES -->
-
                 <div class="editor-section">
                     <label class="font-bold text-gray-800 block mb-3">
                         REFERENCES
@@ -527,21 +491,64 @@
 
                     <textarea name="references"
                               id="references"
-                              data-preview="previewReferences"
                               required
                               placeholder="Enter the syllabus, pupils' books and other references...">{{ fields.references|default:'' }}</textarea>
                 </div>
 
                 {% endwith %}
 
-                <!-- ACTIONS -->
+                <!-- AI SCHEME GENERATOR -->
+                <div class="editor-section border-2 border-teal-300 bg-teal-50">
 
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="text-2xl">✨</span>
+                        <h2 class="font-bold text-xl text-teal-800">
+                            AI Scheme Generator
+                        </h2>
+                    </div>
+
+                    <p class="text-sm text-gray-700 mb-4">
+                        Let AI prepare the six teaching sections using your
+                        grade, subject, topic and references. You can edit
+                        everything before saving.
+                    </p>
+
+                    <label class="block font-bold text-sm text-gray-800 mb-2">
+                        Additional Guidance (Optional)
+                    </label>
+
+                    <textarea id="schemeGuidance"
+                              rows="4"
+                              class="w-full border border-gray-300 rounded-lg p-3 mb-4"
+                              placeholder="Give the AI additional instructions. For example: include practical activities, group work, local examples or learner-centred methods."></textarea>
+
+                    <div id="aiStatus"
+                         role="status"
+                         aria-live="polite"
+                         class="hidden mb-4 p-3 rounded-lg text-sm font-semibold">
+                    </div>
+
+                    <button type="button"
+                            id="generateSchemeButton"
+                            onclick="generateWeeklyScheme()"
+                            class="w-full sm:w-auto bg-teal-700 hover:bg-teal-800 text-white font-bold px-6 py-3 rounded-lg">
+                        ✨ Generate Weekly Scheme with AI
+                    </button>
+
+                    <p class="text-xs text-gray-500 mt-3">
+                        AI generation will not save your work automatically.
+                        Always review the generated content before saving.
+                    </p>
+
+                </div>
+
+                <!-- ACTIONS -->
                 <div class="flex flex-col sm:flex-row gap-3 mt-6">
 
                     <button type="button"
                             onclick="showPreview()"
                             class="flex-1 bg-gray-700 hover:bg-gray-800 text-white font-bold py-4 rounded-lg">
-                        Preview Before Saving
+                        Preview All 13 Weeks Before Saving
                     </button>
 
                     <button type="submit"
@@ -557,7 +564,6 @@
     </div>
 
     <!-- DOCUMENT PREVIEW -->
-
     <div id="previewArea" style="display:none;">
 
         <div id="previewScaler">
@@ -569,6 +575,7 @@
                     <div class="ministry">
                         MINISTRY OF EDUCATION
                     </div>
+
                     <div class="ministry">
                         SISHEMO EDUCATION TRUST
                     </div>
@@ -616,45 +623,43 @@
                     </thead>
 
                     <tbody>
-                        <tr>
+                        {% for row in weekly_schemes %}
+                        <tr data-week-row="{{ row.week }}">
+                            <td class="week-cell">{{ row.week }}</td>
 
-                            <td class="week-cell">
-                                {{ week }}
+                            <td>
+                                <div class="preview-content" data-field="topic_subtopic">{{ row.topic_subtopic|default:'' }}</div>
                             </td>
 
                             <td>
-                                <div class="preview-content" id="previewTopic"></div>
+                                <div class="preview-content" data-field="learning_outcomes">{{ row.learning_outcomes|default:'' }}</div>
                             </td>
 
                             <td>
-                                <div class="preview-content" id="previewOutcomes"></div>
+                                <div class="preview-content" data-field="knowledge">{{ row.knowledge|default:'' }}</div>
                             </td>
 
                             <td>
-                                <div class="preview-content" id="previewKnowledge"></div>
+                                <div class="preview-content" data-field="skills">{{ row.skills|default:'' }}</div>
                             </td>
 
                             <td>
-                                <div class="preview-content" id="previewSkills"></div>
+                                <div class="preview-content" data-field="values">{{ row.values|default:'' }}</div>
                             </td>
 
                             <td>
-                                <div class="preview-content" id="previewValues"></div>
+                                <div class="preview-content" data-field="teaching_methods">{{ row.teaching_methods|default:'' }}</div>
                             </td>
 
                             <td>
-                                <div class="preview-content" id="previewMethods"></div>
+                                <div class="preview-content" data-field="teaching_learning_aids">{{ row.teaching_learning_aids|default:'' }}</div>
                             </td>
 
                             <td>
-                                <div class="preview-content" id="previewAids"></div>
+                                <div class="preview-content" data-field="references">{{ row.references|default:'' }}</div>
                             </td>
-
-                            <td>
-                                <div class="preview-content" id="previewReferences"></div>
-                            </td>
-
                         </tr>
+                        {% endfor %}
                     </tbody>
 
                 </table>
@@ -666,8 +671,8 @@
     </div>
 
     <!-- PREVIEW ACTIONS -->
-
-    <div id="previewActions" style="display:none;"
+    <div id="previewActions"
+         style="display:none;"
          class="flex flex-col sm:flex-row gap-3 mt-5">
 
         <button type="button"
@@ -685,13 +690,12 @@
         <button type="button"
                 onclick="document.getElementById('schemeForm').requestSubmit()"
                 class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-lg">
-            Save Scheme
+            Save Week {{ week }} Scheme
         </button>
 
     </div>
 
     <!-- WEEK NAVIGATION -->
-
     <div class="flex justify-between mt-8 border-t pt-5">
 
         {% if week > 1 %}
@@ -714,33 +718,48 @@
 
 </div>
 
-
 <script>
-    // LIVE PREVIEW
 
-    const previewFields = {
-        'topic_subtopic': 'previewTopic',
-        'learning_outcomes': 'previewOutcomes',
-        'knowledge': 'previewKnowledge',
-        'skills': 'previewSkills',
-        'values': 'previewValues',
-        'teaching_methods': 'previewMethods',
-        'teaching_learning_aids': 'previewAids',
-        'references': 'previewReferences'
-    };
+    // FIELDS THAT APPEAR IN THE PREVIEW
+
+    const previewFields = [
+        'topic_subtopic',
+        'learning_outcomes',
+        'knowledge',
+        'skills',
+        'values',
+        'teaching_methods',
+        'teaching_learning_aids',
+        'references'
+    ];
+
+
+    // UPDATE THE CURRENT WEEK'S ROW IN THE FULL 13-WEEK PREVIEW
 
     function updatePreview() {
-        Object.keys(previewFields).forEach(function(field) {
+
+        const currentWeekRow = document.querySelector(
+            '[data-week-row="{{ week }}"]'
+        );
+
+        if (!currentWeekRow) return;
+
+        previewFields.forEach(function(field) {
 
             const input = document.getElementById(field);
-            const preview = document.getElementById(previewFields[field]);
+
+            const preview = currentWeekRow.querySelector(
+                '[data-field="' + field + '"]'
+            );
 
             if (input && preview) {
                 preview.textContent = input.value || '';
             }
 
         });
+
     }
+
 
     // INSERT BULLETS AND NUMBERING
 
@@ -752,27 +771,26 @@
                 button.dataset.target
             );
 
+            if (!textarea) return;
+
             const marker = button.dataset.marker === 'bullet'
                 ? '• '
                 : '1. ';
 
             const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
 
             const currentLineStart = textarea.value.lastIndexOf(
                 '\n', start - 1
             ) + 1;
 
-            const insertion = marker;
-
             textarea.value =
                 textarea.value.substring(0, currentLineStart) +
-                insertion +
+                marker +
                 textarea.value.substring(currentLineStart);
 
             textarea.focus();
 
-            const cursor = start + insertion.length;
+            const cursor = start + marker.length;
 
             textarea.setSelectionRange(cursor, cursor);
 
@@ -782,9 +800,10 @@
 
     });
 
+
     // UPDATE PREVIEW WHEN TYPING
 
-    Object.keys(previewFields).forEach(function(field) {
+    previewFields.forEach(function(field) {
 
         const input = document.getElementById(field);
 
@@ -793,6 +812,149 @@
         }
 
     });
+
+
+    // AI SCHEME GENERATOR
+
+    async function generateWeeklyScheme() {
+
+        const topic = document.getElementById('topic_subtopic').value.trim();
+        const references = document.getElementById('references').value.trim();
+        const subject = document.getElementById('subjectInput').value.trim();
+        const term = document.getElementById('termInput').value.trim();
+        const guidance = document.getElementById('schemeGuidance').value.trim();
+
+        const button = document.getElementById('generateSchemeButton');
+        const status = document.getElementById('aiStatus');
+
+
+        function showAIStatus(message, type) {
+
+            status.className = 'mb-4 p-3 rounded-lg text-sm font-semibold';
+
+            if (type === 'success') {
+                status.classList.add('bg-green-100', 'text-green-800');
+            } else if (type === 'error') {
+                status.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                status.classList.add('bg-blue-100', 'text-blue-800');
+            }
+
+            status.textContent = message;
+
+        }
+
+
+        if (!topic || !references || !subject || !term) {
+
+            showAIStatus(
+                'Please enter the subject, term, topic and references before generating.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        button.disabled = true;
+        button.textContent = 'Generating... Please wait';
+
+        showAIStatus(
+            'AI is preparing your weekly scheme. This may take a moment...',
+            'loading'
+        );
+
+
+        try {
+
+            const csrfInput = document.querySelector(
+                '#schemeForm [name=csrfmiddlewaretoken]'
+            );
+
+            if (!csrfInput) {
+                throw new Error(
+                    'CSRF token could not be found. Refresh the page and try again.'
+                );
+            }
+
+
+            const response = await fetch(
+                "{% url 'generate_scheme_content' grade.id week %}",
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfInput.value
+                    },
+
+                    body: JSON.stringify({
+                        subject: subject,
+                        term: term,
+                        topic_subtopic: topic,
+                        references: references,
+                        guidance: guidance
+                    })
+                }
+            );
+
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.error || 'Unable to generate the scheme.'
+                );
+            }
+
+
+            const generated = result.generated;
+
+            const fields = [
+                'learning_outcomes',
+                'knowledge',
+                'skills',
+                'values',
+                'teaching_methods',
+                'teaching_learning_aids'
+            ];
+
+
+            fields.forEach(function(field) {
+
+                const textarea = document.getElementById(field);
+
+                if (textarea && typeof generated[field] === 'string') {
+                    textarea.value = generated[field];
+                }
+
+            });
+
+
+            updatePreview();
+
+            showAIStatus(
+                'Scheme generated successfully! Review and edit the content before saving.',
+                'success'
+            );
+
+
+        } catch (error) {
+
+            showAIStatus(
+                error.message || 'Something went wrong while generating the scheme.',
+                'error'
+            );
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = '✨ Generate Weekly Scheme with AI';
+
+        }
+
+    }
+
 
     // SWITCH TO EDITOR
 
@@ -811,6 +973,7 @@
         });
 
     }
+
 
     // RESPONSIVE DOCUMENT SCALING
 
@@ -838,6 +1001,7 @@
 
     }
 
+
     // SWITCH TO PREVIEW
 
     function showPreview() {
@@ -862,13 +1026,22 @@
 
     }
 
+
+    // RESCALE WHEN THE SCREEN SIZE CHANGES
+
     window.addEventListener('resize', function() {
+
         if (document.getElementById('previewArea').style.display !== 'none') {
             scaleDocument();
         }
+
     });
 
+
+    // INITIAL PREVIEW
+
     updatePreview();
+
 </script>
 
 {% endblock %}

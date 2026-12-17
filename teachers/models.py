@@ -184,38 +184,108 @@ class Attendance(models.Model):
 
 
 
+from django.db import models
+from django.conf import settings
+
 
 class SchemeOfWork(models.Model):
+
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('submitted', 'Submitted'),
+        ('returned', 'Returned'),
+        ('approved', 'Approved'),
+    ]
+
     grade = models.ForeignKey(
         'students.Grade',
         on_delete=models.CASCADE,
         related_name='schemes'
     )
+
     subject = models.CharField(max_length=100)
+
     term = models.CharField(max_length=30)
+
     year = models.PositiveIntegerField()
+
     week = models.PositiveIntegerField()
 
+    # SCHEME CONTENT
     topic_subtopic = models.TextField()
+
     learning_outcomes = models.TextField()
+
     knowledge = models.TextField()
+
     skills = models.TextField()
+
     values = models.TextField()
+
     teaching_methods = models.TextField()
+
     teaching_learning_aids = models.TextField()
+
     references = models.TextField()
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    # SUBMISSION AND REVIEW
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='draft'
+    )
+
+    submitted_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reviewed_schemes'
+    )
+
+    review_comment = models.TextField(
+        blank=True
+    )
+
+    # TIMESTAMPS
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
+
         ordering = ['week']
+
         constraints = [
             models.UniqueConstraint(
-                fields=['grade', 'subject', 'term', 'year', 'week'],
+                fields=[
+                    'grade',
+                    'subject',
+                    'term',
+                    'year',
+                    'week'
+                ],
                 name='unique_weekly_scheme'
             )
         ]
 
     def __str__(self):
-        return f"{self.grade} - {self.subject} - Week {self.week}"
+
+        return (
+            f"{self.grade} - {self.subject} - "
+            f"{self.term} {self.year} - Week {self.week}"
+        )

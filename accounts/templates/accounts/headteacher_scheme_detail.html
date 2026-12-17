@@ -5,205 +5,368 @@
 
 {% block content %}
 
-<div class="min-h-screen bg-gray-50 py-8">
+<style>
+    .review-page {
+        background: #f3f4f6;
+        min-height: 100vh;
+        padding: 25px 12px 45px;
+    }
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    .document-container {
+        width: 100%;
+        overflow: hidden;
+        margin: 25px auto;
+    }
 
-        <!-- HEADER -->
-        <div class="mb-8">
+    .scheme-document {
+        width: 1120px;
+        margin: 0 auto;
+        background: white;
+        padding: 35px;
+        color: #111827;
+        font-family: Arial, sans-serif;
+        transform-origin: top left;
+        box-sizing: border-box;
+    }
+
+    .document-heading {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .document-heading h2 {
+        font-size: 17px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .document-heading h3 {
+        font-size: 19px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .document-heading h4 {
+        font-size: 16px;
+        font-weight: bold;
+        text-decoration: underline;
+    }
+
+    .document-details {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin: 22px 0;
+        font-size: 13px;
+    }
+
+    .document-details strong {
+        display: block;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        font-size: 11px;
+    }
+
+    .scheme-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 11px;
+    }
+
+    .scheme-table th,
+    .scheme-table td {
+        border: 1px solid #333;
+        padding: 7px 5px;
+        vertical-align: top;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .scheme-table th {
+        background: #e5e7eb;
+        text-align: center;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 10px;
+    }
+
+    .scheme-table td.week-number {
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .scheme-table th:nth-child(1),
+    .scheme-table td:nth-child(1) {
+        width: 4%;
+    }
+
+    .scheme-table th:nth-child(2),
+    .scheme-table td:nth-child(2) {
+        width: 13%;
+    }
+
+    .scheme-table th:nth-child(3),
+    .scheme-table td:nth-child(3) {
+        width: 14%;
+    }
+
+    .scheme-table th:nth-child(4),
+    .scheme-table td:nth-child(4) {
+        width: 11%;
+    }
+
+    .scheme-table th:nth-child(5),
+    .scheme-table td:nth-child(5) {
+        width: 10%;
+    }
+
+    .scheme-table th:nth-child(6),
+    .scheme-table td:nth-child(6) {
+        width: 8%;
+    }
+
+    .scheme-table th:nth-child(7),
+    .scheme-table td:nth-child(7) {
+        width: 13%;
+    }
+
+    .scheme-table th:nth-child(8),
+    .scheme-table td:nth-child(8) {
+        width: 13%;
+    }
+
+    .scheme-table th:nth-child(9),
+    .scheme-table td:nth-child(9) {
+        width: 14%;
+    }
+
+    .review-panel {
+        max-width: 1120px;
+        margin: 30px auto 0;
+    }
+
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 8mm;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .review-page {
+            padding: 0;
+            background: white;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        .document-container {
+            overflow: visible;
+            margin: 0;
+        }
+
+        .scheme-document {
+            transform: none !important;
+            width: 100%;
+            padding: 0;
+        }
+
+        .scheme-table {
+            font-size: 8px;
+        }
+
+        .scheme-table th,
+        .scheme-table td {
+            padding: 4px 3px;
+        }
+    }
+</style>
+
+<div class="review-page">
+
+    <div class="max-w-7xl mx-auto">
+
+        <!-- NAVIGATION -->
+        <div class="no-print mb-5">
 
             <a href="{% url 'headteacher_grade_schemes' grade.id %}"
                class="text-sm text-blue-600 font-semibold hover:underline">
                 ← Back to {{ grade.name }} Schemes
             </a>
 
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">
-                Scheme of Work Review
-            </h1>
+        </div>
 
-            <div class="bg-white rounded-xl border p-5 mt-5">
+        <!-- DOCUMENT -->
+        <div class="document-container" id="documentContainer">
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="scheme-document" id="schemeDocument">
+
+                <div class="document-heading">
+
+                    <h2>MINISTRY OF EDUCATION</h2>
+
+                    <h3>SISHEMO EDUCATION TRUST</h3>
+
+                    <h4>SCHEMES OF WORK</h4>
+
+                </div>
+
+                <!-- DETAILS -->
+                <div class="document-details">
 
                     <div>
-                        <p class="text-xs text-gray-500 uppercase font-semibold">
-                            Grade
-                        </p>
-                        <p class="font-bold text-gray-900 mt-1">
-                            {{ grade.name }}
-                        </p>
+                        <strong>Grade</strong>
+                        {{ grade.name }}
                     </div>
 
                     <div>
-                        <p class="text-xs text-gray-500 uppercase font-semibold">
-                            Subject
-                        </p>
-                        <p class="font-bold text-gray-900 mt-1">
-                            {{ subject }}
-                        </p>
+                        <strong>Subject</strong>
+                        {{ subject }}
                     </div>
 
                     <div>
-                        <p class="text-xs text-gray-500 uppercase font-semibold">
-                            Academic Period
-                        </p>
-                        <p class="font-bold text-gray-900 mt-1">
-                            {{ term }} - {{ year }}
-                        </p>
+                        <strong>Term</strong>
+                        {{ term }}
+                    </div>
+
+                    <div>
+                        <strong>Year</strong>
+                        {{ year }}
                     </div>
 
                 </div>
+
+                <!-- NINE-COLUMN SCHEME TABLE -->
+                <table class="scheme-table">
+
+                    <thead>
+                        <tr>
+                            <th>WK</th>
+                            <th>Topic / Sub-topic</th>
+                            <th>Learning Outcomes</th>
+                            <th>Knowledge</th>
+                            <th>Skills</th>
+                            <th>Values</th>
+                            <th>Teaching Methods</th>
+                            <th>T/L Aids</th>
+                            <th>References</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for scheme in schemes %}
+
+                        <tr>
+                            <td class="week-number">
+                                {{ scheme.week }}
+                            </td>
+
+                            <td>{{ scheme.topic_subtopic|default:"" }}</td>
+
+                            <td>{{ scheme.learning_outcomes|default:"" }}</td>
+
+                            <td>{{ scheme.knowledge|default:"" }}</td>
+
+                            <td>{{ scheme.skills|default:"" }}</td>
+
+                            <td>{{ scheme.values|default:"" }}</td>
+
+                            <td>{{ scheme.teaching_methods|default:"" }}</td>
+
+                            <td>{{ scheme.teaching_learning_aids|default:"" }}</td>
+
+                            <td>{{ scheme.references|default:"" }}</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="9" style="text-align:center;padding:25px;">
+                                No scheme information available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
 
             </div>
 
         </div>
 
-        <!-- WEEKLY SCHEMES -->
-        <div class="space-y-6">
+        <!-- DOCUMENT ACTIONS -->
+        <div class="no-print flex justify-end max-w-7xl mx-auto gap-3">
 
-            {% for scheme in schemes %}
-
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-
-                    <div class="bg-blue-700 text-white px-5 py-4">
-                        <h2 class="text-lg font-bold">
-                            Week {{ scheme.week }}
-                        </h2>
-                    </div>
-
-                    <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                        <div class="md:col-span-2">
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                Topic / Subtopic
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.topic_subtopic|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                Learning Outcomes
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.learning_outcomes|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                Knowledge
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.knowledge|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                Skills
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.skills|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                Values
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.values|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                Teaching Methods
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.teaching_methods|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                Teaching / Learning Aids
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.teaching_learning_aids|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <h3 class="font-bold text-gray-800 mb-2">
-                                References
-                            </h3>
-                            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-line">
-                                {{ scheme.references|default:"Not provided" }}
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            {% endfor %}
+            <button onclick="window.print()"
+                    class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-3 rounded-lg font-semibold">
+                Print Scheme
+            </button>
 
         </div>
 
         <!-- HEADTEACHER REVIEW -->
-        <div class="bg-white rounded-2xl border shadow-sm p-5 sm:p-7 mt-8">
+        <div class="review-panel no-print">
 
-            <h2 class="text-xl font-bold text-gray-900">
-                Headteacher's Review
-            </h2>
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-7">
 
-            <p class="text-sm text-gray-500 mt-1">
-                Approve this scheme or return it to the teacher with corrections.
-            </p>
+                <h2 class="text-xl font-bold text-gray-900">
+                    Headteacher's Review
+                </h2>
 
-            <form method="POST"
-                  action="{% url 'review_scheme_of_work' grade.id %}"
-                  class="mt-6">
+                <p class="text-sm text-gray-500 mt-1">
+                    Review the scheme above and either approve it or return it to the teacher for corrections.
+                </p>
 
-                {% csrf_token %}
+                <form method="POST"
+                      action="{% url 'review_scheme_of_work' grade.id %}"
+                      class="mt-6">
 
-                <input type="hidden" name="subject" value="{{ subject }}">
-                <input type="hidden" name="term" value="{{ term }}">
-                <input type="hidden" name="year" value="{{ year }}">
+                    {% csrf_token %}
 
-                <label class="block text-sm font-semibold text-gray-700 mb-2">
-                    Review Comment
-                </label>
+                    <input type="hidden" name="subject" value="{{ subject }}">
+                    <input type="hidden" name="term" value="{{ term }}">
+                    <input type="hidden" name="year" value="{{ year }}">
 
-                <textarea name="review_comment"
-                          rows="4"
-                          class="w-full border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                          placeholder="Write your feedback or corrections here..."></textarea>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Review Comment
+                    </label>
 
-                <div class="flex flex-col sm:flex-row gap-3 mt-5">
+                    <textarea name="review_comment"
+                              rows="4"
+                              class="w-full border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                              placeholder="Write your feedback or corrections here..."></textarea>
 
-                    <button type="submit"
-                            name="action"
-                            value="approve"
-                            onclick="return confirm('Are you sure you want to approve this scheme?');"
-                            class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl">
-                        ✓ Approve Scheme
-                    </button>
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
 
-                    <button type="submit"
-                            name="action"
-                            value="return"
-                            onclick="return confirmReturn();"
-                            class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl">
-                        ↩ Return for Corrections
-                    </button>
+                        <button type="submit"
+                                name="action"
+                                value="approve"
+                                onclick="return confirm('Are you sure you want to approve this scheme?');"
+                                class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl">
+                            ✓ Approve Scheme
+                        </button>
 
-                </div>
+                        <button type="submit"
+                                name="action"
+                                value="return"
+                                onclick="return confirmReturn();"
+                                class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl">
+                            ↩ Return for Corrections
+                        </button>
 
-            </form>
+                    </div>
+
+                </form>
+
+            </div>
 
         </div>
 
@@ -212,6 +375,23 @@
 </div>
 
 <script>
+function scaleDocument() {
+    const container = document.getElementById("documentContainer");
+    const document = document.getElementById("schemeDocument");
+
+    if (!container || !document) return;
+
+    if (window.innerWidth <= 1144) {
+        const scale = container.clientWidth / 1120;
+
+        document.style.transform = `scale(${scale})`;
+        container.style.height = `${document.scrollHeight * scale}px`;
+    } else {
+        document.style.transform = "none";
+        container.style.height = "auto";
+    }
+}
+
 function confirmReturn() {
     const comment = document.querySelector(
         'textarea[name="review_comment"]'
@@ -224,6 +404,9 @@ function confirmReturn() {
 
     return confirm("Return this scheme to the teacher for corrections?");
 }
+
+window.addEventListener("load", scaleDocument);
+window.addEventListener("resize", scaleDocument);
 </script>
 
 {% endblock %}

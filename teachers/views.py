@@ -1273,7 +1273,7 @@ def teacher_schemes(request):
     term = request.GET.get('term', '')
     year = request.GET.get('year', '')
 
-    schemes = []
+    schemes = SchemeOfWork.objects.none()
     grade = None
     scheme_status = ''
     review_comment = ''
@@ -1297,8 +1297,9 @@ def teacher_schemes(request):
 
     # All 13 weeks share the same submission/review status.
     if schemes.exists():
-        scheme_status = schemes.first().status
-        review_comment = schemes.first().review_comment
+        first_scheme = schemes.first()
+        scheme_status = first_scheme.status
+        review_comment = first_scheme.review_comment
 
     return render(
         request,
@@ -1315,7 +1316,6 @@ def teacher_schemes(request):
             'review_comment': review_comment,
         }
     )
-
 
 @login_required
 def teacher_scheme_week(request, grade_id, week):
